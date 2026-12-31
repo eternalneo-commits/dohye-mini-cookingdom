@@ -1,0 +1,7 @@
+# Local build artifacts (rebuilt by packaging script)
+webos-build/
+dist/
+.DS_Store
+Thumbs.db
+node_modules/
+*.log

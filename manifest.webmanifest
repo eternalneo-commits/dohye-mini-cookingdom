@@ -1,0 +1,26 @@
+{
+  "name": "도혜표 미니 쿠킹덤",
+  "short_name": "미니 쿠킹덤",
+  "description": "광고 없고 제한시간 없는 스탠바이미용 힐링 ASMR 요리 게임",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFF9F0",
+  "theme_color": "#FFF9F0",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
