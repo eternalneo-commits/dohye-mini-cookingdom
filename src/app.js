@@ -502,7 +502,15 @@
 
     // Gameplay & Modals
     document.getElementById('back-home-btn').addEventListener('click', () => { Audio.playUiTap(0.9); goHome(); });
-    finishDishBtn.addEventListener('click', () => finishCurrentPlay());
+    finishDishBtn.addEventListener('click', () => {
+      if (currentMission && currentStepIdx < currentMission.steps.length - 1) {
+        lastCapturedSnapshot = engine.captureDishSnapshot();
+        finishDishBtn.classList.add('hidden');
+        handleStepComplete();
+      } else {
+        finishCurrentPlay();
+      }
+    });
     document.getElementById('open-studio-btn').addEventListener('click', () => { Audio.playUiTap(); openStudio(); });
     document.getElementById('close-studio-btn').addEventListener('click', () => { Audio.playUiTap(0.9); studioModal.classList.add('hidden'); });
     document.querySelectorAll('.tab-btn').forEach((tab) => {
@@ -830,19 +838,23 @@
       return `<div class="step-pill ${cls}"><span>${idx < currentStepIdx ? '✓' : s.icon}</span><span class="step-text">${s.title}</span></div>`;
     }).join('');
     hintTextEl.textContent = `${currentMission.isShowdown ? '🏆 ' : `#${currentMission.level} `}${currentMission.name} — ${step.hint}`;
-    finishDishBtn.textContent = currentMission.isShowdown ? '🏆 심사위원에게 제출!' : '✨ 요리 완성하기!';
+    const isLastStep = currentStepIdx >= currentMission.steps.length - 1;
+    finishDishBtn.textContent = !isLastStep ? '다음 단계로! →' : (currentMission.isShowdown ? '🏆 심사위원에게 제출!' : '✨ 요리 완성하기!');
     finishDishBtn.classList.add('hidden');
     engine.loadStep(currentMission, currentStepIdx);
   }
 
   function handleStepComplete() {
     Audio.playStepComplete();
-    hintTextEl.textContent = '정말 잘했어요! 다음 요리 단계로 넘어가요 ✨';
+    const isLastStep = currentMission && currentStepIdx >= currentMission.steps.length - 1;
+    hintTextEl.textContent = isLastStep ? '드디어 완성! 잠시 후 요리를 감상해요 ✨' : '정말 잘했어요! 다음 요리 단계로 넘어가요 ✨';
     setTimeout(() => {
       if (!currentMission) return;
       if (currentStepIdx < currentMission.steps.length - 1) {
         currentStepIdx++;
         loadCurrentStep();
+      } else {
+        finishCurrentPlay();
       }
     }, 820);
   }
@@ -850,7 +862,9 @@
   function finishCurrentPlay() {
     if (!currentMission) return;
     Audio.playDishComplete();
-    lastCapturedSnapshot = engine.captureDishSnapshot();
+    if (currentMission.steps[currentStepIdx]?.id === 'plate' || !lastCapturedSnapshot) {
+      lastCapturedSnapshot = engine.captureDishSnapshot();
+    }
     const judgesEl = document.getElementById('celebrate-judges');
 
     if (currentMission.isShowdown && currentShowdown) {

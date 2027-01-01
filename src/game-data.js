@@ -1434,8 +1434,21 @@
     curry:             [{ type: 'potato', label: '감자' }, { type: 'carrot', label: '당근' }, { type: 'meat', label: '소고기' }],
     tteokbokki:        [{ type: 'tteok', label: '말랑 떡' }, { type: 'sausage', label: '소시지' }, { type: 'egg', label: '삶은 계란' }],
   };
-  // Authentic multi-step flows (4-5 steps when a child expects the real cooking sequence!)
+  // Authentic multi-step flows with REAL culinary order (e.g. pizza/lasagna/gratin/nachos/muffin toppings BEFORE oven bake!)
   const REAL_FLOWS = {
+    // Oven-baked dishes where toppings/fillings go in BEFORE baking
+    pizza:             ['dough', 'season', 'plate', 'bake'],
+    lasagna:           ['chop', 'induction', 'dough', 'plate', 'bake'],
+    gratin:            ['chop', 'season', 'plate', 'bake'],
+    nachos:            ['chop', 'season', 'plate', 'bake'],
+    hotdog:            ['grill', 'season', 'plate', 'bake'],
+    muffin:            ['mix', 'plate', 'bake', 'season'],
+    bungeoppang:       ['mix', 'plate', 'flip', 'bake'],
+    scone:             ['mix', 'dough', 'plate', 'bake'],
+    cinnamonroll:      ['mix', 'dough', 'season', 'bake', 'plate'],
+    applepie:          ['dough', 'induction', 'plate', 'bake'],
+    croissant:         ['mix', 'dough', 'bake', 'season', 'plate'],
+    // Fried / grilled / simmered / cold dishes
     fishandchips:      ['chop', 'dough', 'grill', 'season', 'plate'],
     mapotofu:          ['wash', 'chop', 'induction', 'simmer', 'plate'],
     clamchowder:       ['wash', 'chop', 'simmer', 'bake', 'plate'],
@@ -1450,7 +1463,6 @@
     okonomiyaki:       ['wash', 'chop', 'mix', 'flip', 'plate'],
     haemulpajeon:      ['wash', 'chop', 'mix', 'flip', 'plate'],
     burger:            ['wash', 'chop', 'grill', 'season', 'plate'],
-    lasagna:           ['chop', 'induction', 'dough', 'bake', 'plate'],
     tonkatsu:          ['chop', 'dough', 'grill', 'season', 'plate'],
     friedchicken:      ['wash', 'season', 'dough', 'grill', 'plate'],
     gambas:            ['wash', 'chop', 'induction', 'season', 'plate'],
@@ -1464,9 +1476,6 @@
     carbonara:         ['chop', 'induction', 'mix', 'season', 'plate'],
     basilpasta:        ['wash', 'chop', 'induction', 'season', 'plate'],
     churros:           ['dough', 'grill', 'season', 'plate'],
-    cinnamonroll:      ['mix', 'dough', 'bake', 'season', 'plate'],
-    croissant:         ['mix', 'dough', 'bake', 'season', 'plate'],
-    scone:             ['mix', 'dough', 'bake', 'season', 'plate'],
   };
 
   function getMission(levelNum) {
@@ -1511,9 +1520,12 @@
 
     const panItems = REAL_PAN_ITEMS[key] || arch.panItems;
 
-    const steps = flow.map((type) => ({
+    const steps = flow.map((type, stepIdx) => ({
       id: type,
       ...(STEP_META[type] || STEP_META.plate),
+      ...(type === 'plate' && stepIdx < flow.length - 1
+        ? { title: '토핑·재료 올리기', icon: '🧺', hint: '굽기 전에 재료를 듬뿍 올려준 뒤 다음 단계 버튼을 눌러주세요!' }
+        : {}),
       ...(type === 'grill' && grillMode === 'fry'
         ? { title: '집게로 바삭 튀기기', icon: '🍤', hint: '집게로 재료를 기름에 넣고 노릇하게 튀겨 접시에 건져주세요!' }
         : {}),
