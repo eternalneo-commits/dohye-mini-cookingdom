@@ -1041,6 +1041,14 @@
     }
     // 3. On home screen with no open modal: let LG webOS exit / return cleanly!
     try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'STANBYME_EXIT' }, '*');
+        return true;
+      }
+      if (window.webOSSystem && typeof window.webOSSystem.platformBack === 'function') {
+        window.webOSSystem.platformBack();
+        return true;
+      }
       if (window.webOS && typeof window.webOS.platformBack === 'function') {
         window.webOS.platformBack();
         return true;
