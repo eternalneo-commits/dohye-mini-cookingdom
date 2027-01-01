@@ -1120,7 +1120,7 @@
       draw(ctx, time, ctxApi) {
         const Art = window.CookingArt;
         // Show the plate/board + base dish BEFORE toppings so plating feels natural!
-        Art.drawDishBase(ctx, cfg.base, plateCx, plateCy, ctxApi.tools.plate, time, { lavaFlow });
+        Art.drawDishBase(ctx, cfg.base, plateCx, plateCy, ctxApi.tools.plate, time, { lavaFlow, dishKey: recipe.key });
         if (syrupStrokes.length > 0) {
           ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
           syrupStrokes.forEach((st) => { if (st.length < 2) return; ctx.strokeStyle = 'rgba(196, 108, 28, 0.85)'; ctx.lineWidth = 14; ctx.beginPath(); st.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y))); ctx.stroke(); ctx.strokeStyle = 'rgba(255, 230, 155, 0.6)'; ctx.lineWidth = 4; ctx.stroke(); });

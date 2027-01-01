@@ -1,15 +1,15 @@
-const CACHE_NAME = 'dohye-cookingdom-v4';
+const CACHE_NAME = 'dohye-cookingdom-v5';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './src/styles.css?v=4',
-  './src/audio.js?v=4',
-  './src/game-data.js?v=4',
-  './src/canvas-art.js?v=4',
-  './src/minigames.js?v=4',
-  './src/app.js?v=4',
-  './assets/assets.js?v=4',
+  './src/styles.css?v=5',
+  './src/audio.js?v=5',
+  './src/game-data.js?v=5',
+  './src/canvas-art.js?v=5',
+  './src/minigames.js?v=5',
+  './src/app.js?v=5',
+  './assets/assets.js?v=5',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/favicon.png'

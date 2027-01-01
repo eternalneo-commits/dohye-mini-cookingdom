@@ -1392,7 +1392,7 @@
     carbonara:         [{ type: 'noodle', label: '파스타 면' }, { type: 'bacon', label: '베이컨' }, { type: 'cheese', label: '파마산 치즈' }],
     okonomiyaki:       [{ type: 'broccoli', label: '양배추' }, { type: 'bacon', label: '삼겹살' }, { type: 'octopus', label: '오징어' }],
     haemulpajeon:      [{ type: 'scallion', label: '쪽파' }, { type: 'shrimp', label: '새우' }, { type: 'octopus', label: '오징어' }],
-    fries:             [{ type: 'potato', label: '생감자' }, { type: 'fries', label: '감자 스틱' }, { type: 'butter', label: '버터 솔트' }],
+    fries:             [{ type: 'fries', label: '감자 스틱 1' }, { type: 'fries', label: '감자 스틱 2' }, { type: 'potato', label: '웨지 감자' }],
     friedchicken:      [{ type: 'chicken', label: '닭다리' }, { type: 'garlic', label: '마늘' }, { type: 'chili', label: '스파이스' }],
     tonkatsu:          [{ type: 'meat', label: '등심' }, { type: 'katsu', label: '돈까스' }, { type: 'broccoli', label: '양배추' }],
     bbqribs:           [{ type: 'rib', label: '폭립' }, { type: 'garlic', label: '마늘' }, { type: 'butter', label: '글레이즈 버터' }],
