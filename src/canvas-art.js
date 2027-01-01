@@ -1380,130 +1380,89 @@
     return img.complete && img.naturalWidth > 0 ? img : null;
   };
 
-  /** Photo-accurate Base Dish Renderer matching the menu illustration inside the chosen vessel */
+  /** Photo-accurate Base Dish Renderer: shows 100% of the real menu watercolor illustration uncropped inside a matching mat/coaster */
   Art.drawDishBase = function (ctx, baseId, cx, cy, plateTool, time, opts = {}) {
-    const bowlBases = ['ramen', 'tteokbokki', 'donburi', 'creamudon', 'bingsu_berry', 'bingsu_mango', 'soup', 'salad', 'bibimbap', 'dumpling', 'bowl', 'mapotofu'];
     const drinkBases = ['latte_coffee', 'latte_matcha', 'ade_peach', 'parfait', 'tallglass'];
-    const breadBowlBases = ['breadbowl', 'clamchowder'];
-    const platterBases = ['platter', 'fishandchips', 'sushiplate', 'gimbap', 'steak', 'taco', 'sandwich', 'fries'];
-
-    const isBowl = bowlBases.includes(baseId);
     const isGlass = drinkBases.includes(baseId);
-    const isBreadBowl = breadBowlBases.includes(baseId);
-    const isPlatter = platterBases.includes(baseId);
+    const dishKey = opts.dishKey || '';
 
-    const dishImg = opts.dishKey ? Art.getDishImage(opts.dishKey) : null;
+    const COLD_DISH_KEYS = new Set([
+      'parfait', 'blueberrysmoothie', 'peachade', 'dalgona', 'espresso', 'affogato', 'matchalatte',
+      'icecreamcone', 'crepe', 'mangobingsu', 'melonbingsu', 'rolledice', 'salad', 'caprese',
+      'gimbap', 'salmonsushi', 'soba', 'naengmyeon', 'macaron', 'donut', 'shortcake', 'tiramisu',
+      'brownie', 'rollcake', 'cheesecake', 'fruitsando', 'bagel', 'sandwich', 'muffin', 'scone',
+      'cinnamonroll', 'croissant', 'eggtart', 'popcorn', 'waffle',
+    ]);
+
+    const dishImg = dishKey ? Art.getDishImage(dishKey) : null;
     if (dishImg) {
       const iw = dishImg.naturalWidth || 1;
       const ih = dishImg.naturalHeight || 1;
+      const rimCol = (plateTool && plateTool.rim) || '#DFCBB2';
+      const fillCol = (plateTool && plateTool.fill) || '#FFFDF8';
 
+      // Tall portrait showcase for cups/glasses/parfaits/cones; wide showcase for plates/bowls/breadbowls/platters
+      const fw = isGlass ? 276 : 336;
+      const fh = isGlass ? 316 : 292;
+      const cyOff = isGlass ? -10 : 4;
+      const fx = cx - fw / 2;
+      const fy = cy + cyOff - fh / 2;
+
+      ctx.save();
+      // Subtle cork coaster beneath tall glasses/cups
       if (isGlass) {
-        // Tall cafe/parfait glass showcase: wooden coaster + tall soft rounded frame so full cup & toppings show!
-        ctx.save();
-        ctx.fillStyle = 'rgba(72, 42, 20, 0.16)';
-        ctx.beginPath(); ctx.ellipse(cx + 3, cy + 148, 138, 36, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#E5C399'; ctx.strokeStyle = '#C49A6C'; ctx.lineWidth = 3.5;
-        ctx.beginPath(); ctx.ellipse(cx, cy + 138, 132, 32, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-        // Soft polaroid-like glass mat behind the cup photo
-        const fw = 286, fh = 320, fx = cx - fw / 2, fy = cy - fh / 2 - 12;
-        ctx.fillStyle = '#FFFDF8'; ctx.strokeStyle = 'rgba(218, 198, 174, 0.9)'; ctx.lineWidth = 4;
-        Art.roundRect(ctx, fx - 10, fy - 10, fw + 20, fh + 20, 38); ctx.fill(); ctx.stroke();
-
-        ctx.save();
-        Art.roundRect(ctx, fx, fy, fw, fh, 30); ctx.clip();
-        const scale = Math.min(fw / iw, fh / ih) * 1.02;
-        const dw = iw * scale, dh = ih * scale;
-        ctx.fillStyle = '#FFF9F2';
-        ctx.fillRect(fx, fy, fw, fh);
-        ctx.drawImage(dishImg, cx - dw / 2, cy - 12 - dh / 2, dw, dh);
-        ctx.restore();
-
-        // Subtle glass rim reflection
-        ctx.strokeStyle = 'rgba(255,255,255,0.72)'; ctx.lineWidth = 3.5;
-        Art.roundRect(ctx, fx, fy, fw, fh, 30); ctx.stroke();
-        ctx.restore();
-        return;
+        ctx.fillStyle = 'rgba(72, 42, 20, 0.14)';
+        ctx.beginPath(); ctx.ellipse(cx + 3, fy + fh + 16, 130, 26, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#E5C399'; ctx.strokeStyle = '#C49A6C'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(cx, fy + fh + 8, 124, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else {
+        // Soft drop shadow beneath the serving mat
+        ctx.fillStyle = 'rgba(72, 42, 20, 0.15)';
+        Art.roundRect(ctx, fx - 8, fy + 4, fw + 24, fh + 20, 42); ctx.fill();
       }
 
-      if (isBreadBowl || isPlatter) {
-        // Wide rounded platter/board framing so full bread bowl, basket, skewers, or fish & chips show cleanly!
-        ctx.save();
-        const rimCol = (plateTool && plateTool.rim) || '#C49A6C';
-        const fillCol = (plateTool && plateTool.fill) || '#FFFDF8';
-        const pw = 368, ph = 296, px = cx - pw / 2, py = cy - ph / 2 + 6;
-        ctx.fillStyle = 'rgba(72, 42, 20, 0.18)';
-        Art.roundRect(ctx, px + 5, py + 14, pw, ph, 44); ctx.fill();
-        ctx.fillStyle = fillCol; ctx.strokeStyle = rimCol; ctx.lineWidth = 9;
-        Art.roundRect(ctx, px, py, pw, ph, 44); ctx.fill(); ctx.stroke();
+      // Outer customizable mat/rim reflecting the player's equipped plate theme
+      ctx.fillStyle = fillCol;
+      ctx.strokeStyle = rimCol;
+      ctx.lineWidth = 7;
+      Art.roundRect(ctx, fx - 12, fy - 12, fw + 24, fh + 24, isGlass ? 38 : 42);
+      ctx.fill(); ctx.stroke();
 
-        ctx.save();
-        Art.roundRect(ctx, px + 14, py + 14, pw - 28, ph - 28, 34); ctx.clip();
-        const boxW = pw - 28, boxH = ph - 28;
-        const scale = Math.min(boxW / iw, boxH / ih) * 1.04;
-        const dw = iw * scale, dh = ih * scale;
-        ctx.fillStyle = '#FFF9F2';
-        ctx.fillRect(px + 14, py + 14, boxW, boxH);
-        ctx.drawImage(dishImg, cx - dw / 2, cy + 6 - dh / 2, dw, dh);
-        ctx.restore();
-
-        ctx.strokeStyle = 'rgba(255,253,248,0.65)'; ctx.lineWidth = 3;
-        Art.roundRect(ctx, px + 14, py + 14, pw - 28, ph - 28, 34); ctx.stroke();
-        const coldPlatters = ['sushiplate', 'gimbap'];
-        if (!coldPlatters.includes(baseId) && !opts.noSteam) {
-          Art.drawSteam(ctx, cx, cy - 110, 165, time, 0.28);
-        }
-        ctx.restore();
-        return;
-      }
-
-      // Ceramic round plate or deep bowl framing with full-dish-preserving contain fit
-      Art.drawCeramicPlate(ctx, cx, cy + (isBowl ? 0 : 12), isBowl ? 210 : 220, isBowl ? 198 : 186, plateTool, isBowl);
+      // Inner rounded canvas matching the warm cream watercolor paper background (#FCF7EE)
       ctx.save();
-      const rx = isBowl ? 176 : 186;
-      const ry = isBowl ? 166 : 156;
-      const oy = isBowl ? 0 : 12;
-
-      ctx.beginPath();
-      ctx.ellipse(cx, cy + oy, rx, ry, 0, 0, Math.PI * 2);
-      ctx.save();
+      Art.roundRect(ctx, fx, fy, fw, fh, isGlass ? 28 : 32);
       ctx.clip();
+      ctx.fillStyle = '#FCF7EE';
+      ctx.fillRect(fx, fy, fw, fh);
 
-      // Use balanced cover/contain so the entire illustrated dish & bowl rim read faithfully
-      const boxW = rx * 2;
-      const boxH = ry * 2;
-      const scale = Math.max(boxW / iw, boxH / ih) * 0.98;
+      // Pure CONTAIN fit: NEVER crop off cups, lids, muffins, lettuce, spoons, or chopsticks!
+      const pad = 10;
+      const availW = fw - pad * 2;
+      const availH = fh - pad * 2;
+      const scale = Math.min(availW / iw, availH / ih);
       const dw = iw * scale;
       const dh = ih * scale;
-      ctx.fillStyle = '#FFF9F2';
-      ctx.fillRect(cx - rx - 4, cy + oy - ry - 4, boxW + 8, boxH + 8);
-      ctx.drawImage(dishImg, cx - dw / 2, cy + oy - dh / 2, dw, dh);
+      ctx.drawImage(dishImg, cx - dw / 2, cy + cyOff - dh / 2, dw, dh);
 
-      const vig = ctx.createRadialGradient(cx, cy + oy, Math.min(rx, ry) * 0.62, cx, cy + oy, Math.max(rx, ry) * 1.02);
-      vig.addColorStop(0, 'rgba(0,0,0,0)');
-      vig.addColorStop(0.86, 'rgba(72,44,24,0.05)');
-      vig.addColorStop(1, 'rgba(72,44,24,0.22)');
-      ctx.fillStyle = vig;
-      ctx.fillRect(cx - rx - 4, cy + oy - ry - 4, boxW + 8, boxH + 8);
-      ctx.restore();
-
-      ctx.strokeStyle = 'rgba(255,253,248,0.65)';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.ellipse(cx, cy + oy, rx, ry, 0, 0, Math.PI * 2);
-      ctx.stroke();
-
+      // Lava cake interactive chocolate ooze overlay when tapped open
       const lavaFlow = opts.lavaFlow || 0;
-      if (baseId === 'lavacake' && lavaFlow > 0) {
-        const oozeGrad = ctx.createRadialGradient(cx + 22, cy + 56, 8, cx + 24, cy + 60, 88 * lavaFlow);
+      if ((baseId === 'lavacake' || dishKey === 'lavacake') && lavaFlow > 0) {
+        const oozeGrad = ctx.createRadialGradient(cx + 16, cy + cyOff + 46, 8, cx + 18, cy + cyOff + 48, 76 * lavaFlow);
         oozeGrad.addColorStop(0, 'rgba(106,50,25,0.88)'); oozeGrad.addColorStop(0.7, 'rgba(61,25,10,0.82)'); oozeGrad.addColorStop(1, 'rgba(38,14,5,0)');
         ctx.fillStyle = oozeGrad;
-        ctx.beginPath(); ctx.ellipse(cx + 18, cy + 58, 78 * lavaFlow, 42 * lavaFlow, 0.18, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx + 16, cy + cyOff + 48, 68 * lavaFlow, 34 * lavaFlow, 0.16, 0, Math.PI * 2); ctx.fill();
       }
+      ctx.restore();
 
-      const coldKeys = ['bingsu_berry', 'bingsu_mango', 'latte_coffee', 'latte_matcha', 'ade_peach', 'salad', 'macaron', 'donut', 'shortcake', 'tiramisu', 'brownie', 'crepe', 'gimbap', 'sushiplate'];
-      if (!coldKeys.includes(baseId) && !opts.noSteam) {
-        Art.drawSteam(ctx, cx, cy - 92, 155, time, 0.28);
+      // Subtle inner highlight border
+      ctx.strokeStyle = 'rgba(255, 253, 248, 0.72)';
+      ctx.lineWidth = 3;
+      Art.roundRect(ctx, fx, fy, fw, fh, isGlass ? 28 : 32);
+      ctx.stroke();
+
+      // Gentle steam ONLY for genuinely hot dishes
+      if (!isGlass && !COLD_DISH_KEYS.has(dishKey) && !opts.noSteam) {
+        Art.drawSteam(ctx, cx, fy + 26, 150, time, 0.24);
       }
       ctx.restore();
       return;

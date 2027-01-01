@@ -1,15 +1,15 @@
-const CACHE_NAME = 'dohye-cookingdom-v3';
+const CACHE_NAME = 'dohye-cookingdom-v4';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './src/styles.css',
-  './src/audio.js',
-  './src/game-data.js',
-  './src/canvas-art.js',
-  './src/minigames.js',
-  './src/app.js',
-  './assets/assets.js',
+  './src/styles.css?v=4',
+  './src/audio.js?v=4',
+  './src/game-data.js?v=4',
+  './src/canvas-art.js?v=4',
+  './src/minigames.js?v=4',
+  './src/app.js?v=4',
+  './assets/assets.js?v=4',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/favicon.png'
@@ -29,8 +29,17 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// Network-first so updates always appear immediately; fall back to cache when offline
 self.addEventListener('fetch', (event) => {
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });

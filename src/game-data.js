@@ -1338,29 +1338,32 @@
     corndog:      { mode: 'fry' },
     churros:      { mode: 'fry' },
   };
-  // Accurate vessel shape per dish so tall glasses, bread bowls, deep bowls, and platters match the menu photo!
+  // Accurate vessel shape per dish verified directly from all 102 menu watercolor illustrations
   const VESSEL_FIX_MAP = {
-    // Tall glass / cup / parfait
+    // Tall glass / cup / bucket / cone / parfait
     parfait: 'tallglass', blueberrysmoothie: 'tallglass', peachade: 'tallglass',
     dalgona: 'tallglass', espresso: 'tallglass', affogato: 'tallglass',
     matchalatte: 'tallglass', icecreamcone: 'tallglass', crepe: 'tallglass',
+    popcorn: 'tallglass', rolledice: 'tallglass', mangobingsu: 'tallglass', melonbingsu: 'tallglass',
     // Bread bowl
     clamchowder: 'breadbowl',
     // Deep bowl / stone pot
     mapotofu: 'bowl', potatosoup: 'bowl', galbitang: 'bowl', samgyetang: 'bowl',
     doenjangjjigae: 'bowl', kimchijjigae: 'bowl', tomyum: 'bowl', pho: 'bowl',
     udon: 'bowl', jjamppong: 'bowl', naengmyeon: 'bowl', soba: 'bowl',
-    popcorn: 'bowl', melonbingsu: 'bowl', jeyukbokkeum: 'bowl', bulgogi: 'bowl',
-    risotto: 'bowl', rolledice: 'bowl', ramen: 'bowl', tteokbokki: 'bowl',
-    // Wide platter / board / basket
+    bulgogi: 'bowl', risotto: 'bowl', ramen: 'bowl', tteokbokki: 'bowl',
+    bibimbap: 'bowl', gyudon: 'bowl', jjajangmyeon: 'bowl', nachos: 'bowl',
+    // Flat plate / wide platter / board / basket / paper boat
+    jeyukbokkeum: 'platter', muffin: 'platter', scone: 'platter', cinnamonroll: 'platter',
+    croissant: 'platter', bungeoppang: 'platter', eggtart: 'platter',
     fishandchips: 'platter', fries: 'platter', skewer: 'platter', gambas: 'platter',
     bbqribs: 'platter', roastturkey: 'platter', lobster: 'platter', kingcrab: 'platter',
     grilledfish: 'platter', friedchicken: 'platter', tonkatsu: 'platter', sundae: 'platter',
     okonomiyaki: 'platter', haemulpajeon: 'platter', lasagna: 'platter', gratin: 'platter',
-    americanbf: 'platter', nachos: 'platter', quesadilla: 'platter', takoyaki: 'platter',
+    americanbf: 'platter', quesadilla: 'platter', takoyaki: 'platter',
     churros: 'platter', corndog: 'platter', hotdog: 'platter', banhmi: 'platter',
     fruitsando: 'platter', bagel: 'platter', caprese: 'platter', padthai: 'platter',
-    japchae: 'platter', jjajangmyeon: 'platter', onigiri: 'platter',
+    japchae: 'platter', onigiri: 'platter',
   };
   // Real, recognizable dish-specific ingredients replacing every generic placeholder
   const REAL_PAN_ITEMS = {
