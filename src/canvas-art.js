@@ -1458,7 +1458,7 @@
           ctx.bezierCurveTo(cx - 40, cy + i * 20 - 18, cx + 40, cy + i * 20 + 18, cx + 105, cy + i * 20);
           ctx.stroke();
         }
-        Art.drawSteam(ctx, cx, cy - 90, 180, time, 0.34);
+        if (!opts.noSteam) Art.drawSteam(ctx, cx, cy - 90, 180, time, 0.34);
         break;
       }
       case 'tteokbokki': {
@@ -1476,7 +1476,7 @@
           Art.roundRect(ctx, -26, -10, 52, 20, 10); ctx.fill(); ctx.stroke();
           ctx.restore();
         }
-        Art.drawSteam(ctx, cx, cy - 85, 160, time, 0.35);
+        if (!opts.noSteam) Art.drawSteam(ctx, cx, cy - 85, 160, time, 0.35);
         break;
       }
       case 'donburi':
@@ -1493,7 +1493,7 @@
           const a = i * 2.3; const d = 18 + (i % 6) * 20;
           ctx.beginPath(); ctx.ellipse(cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.8, 5, 2.8, a, 0, Math.PI * 2); ctx.fill();
         }
-        Art.drawSteam(ctx, cx, cy - 85, 150, time, 0.3);
+        if (!opts.noSteam) Art.drawSteam(ctx, cx, cy - 85, 150, time, 0.3);
         break;
       }
       case 'sushiplate': {
@@ -1518,7 +1518,7 @@
           ctx.bezierCurveTo(cx - 30, cy + i * 24 - 18, cx + 30, cy + i * 24 + 18, cx + 95, cy + i * 24);
           ctx.stroke();
         }
-        Art.drawSteam(ctx, cx, cy - 85, 160, time, 0.34);
+        if (!opts.noSteam) Art.drawSteam(ctx, cx, cy - 85, 160, time, 0.34);
         break;
       }
       case 'pancake': {
@@ -1532,7 +1532,7 @@
           ctx.fillStyle = pg;
           ctx.beginPath(); ctx.ellipse(cx, cy + dy - 4, 110, 64, 0, 0, Math.PI * 2); ctx.fill();
         });
-        Art.drawSteam(ctx, cx, cy - 95, 130, time, 0.3);
+        if (!opts.noSteam) Art.drawSteam(ctx, cx, cy - 95, 130, time, 0.3);
         break;
       }
       case 'pasta': {
@@ -1543,7 +1543,7 @@
         for (let i = 0; i < 6; i++) {
           ctx.beginPath(); ctx.ellipse(cx, cy + 6, 36 + i * 16, 22 + i * 10, i * 0.25, 0.4, Math.PI * 1.75); ctx.stroke();
         }
-        Art.drawSteam(ctx, cx, cy - 80, 140, time, 0.28);
+        if (!opts.noSteam) Art.drawSteam(ctx, cx, cy - 80, 140, time, 0.28);
         break;
       }
       case 'benedict': {
@@ -1573,7 +1573,7 @@
         ctx.strokeStyle = 'rgba(255, 168, 138, 0.25)'; ctx.lineWidth = 4;
         ctx.beginPath(); ctx.ellipse(cx, cy + 8, 92, 70, 0, 0, Math.PI * 2); ctx.stroke();
         ctx.beginPath(); ctx.ellipse(cx, cy + 8, 48, 36, 0, 0, Math.PI * 2); ctx.stroke();
-        Art.drawSteam(ctx, cx, cy - 80, 160, time, 0.3);
+        if (!opts.noSteam) Art.drawSteam(ctx, cx, cy - 80, 160, time, 0.3);
         break;
       }
       case 'omurice': {
@@ -1584,7 +1584,7 @@
         og.addColorStop(0, '#FFF09E'); og.addColorStop(0.7, '#F7C948'); og.addColorStop(1, '#DDA028');
         ctx.fillStyle = og;
         ctx.beginPath(); ctx.ellipse(cx, cy + 4, 122, 74, -0.05, 0, Math.PI * 2); ctx.fill();
-        Art.drawSteam(ctx, cx, cy - 80, 140, time, 0.3);
+        if (!opts.noSteam) Art.drawSteam(ctx, cx, cy - 80, 140, time, 0.3);
         break;
       }
       case 'croissant': {
@@ -1621,7 +1621,7 @@
           ctx.lineTo(cx - 4, cy + 64 * lavaFlow);
           ctx.closePath(); ctx.fill();
         }
-        Art.drawSteam(ctx, cx, cy - 85, 110, time, 0.34);
+        if (!opts.noSteam) Art.drawSteam(ctx, cx, cy - 85, 110, time, 0.34);
         break;
       }
       case 'shortcake': {
@@ -1738,7 +1738,7 @@
           ctx.beginPath(); ctx.moveTo(cx - 102, cy + 8 + i * 32); ctx.lineTo(cx + 102, cy + 8 + i * 32); ctx.stroke();
           ctx.beginPath(); ctx.moveTo(cx + i * 38, cy - 76); ctx.lineTo(cx + i * 38, cy + 92); ctx.stroke();
         }
-        Art.drawSteam(ctx, cx, cy - 82, 140, time, 0.3);
+        if (!opts.noSteam) Art.drawSteam(ctx, cx, cy - 82, 140, time, 0.3);
         break;
       }
       case 'burger': {
@@ -2121,7 +2121,7 @@
         ctx.beginPath(); ctx.ellipse(cx + 86, cy - 36, 32, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#F5EFE2';
         ctx.beginPath(); ctx.ellipse(cx + 86, cy - 36, 24, 14, 0, 0, Math.PI * 2); ctx.fill();
-        Art.drawSteam(ctx, cx, cy - 86, 150, time, 0.28);
+        if (!opts.noSteam) Art.drawSteam(ctx, cx, cy - 86, 150, time, 0.28);
         break;
       }
       case 'mapotofu': {
@@ -2135,7 +2135,7 @@
           ctx.fillStyle = '#FFFDF5'; ctx.strokeStyle = '#E0825C'; ctx.lineWidth = 2;
           Art.roundRect(ctx, cx + tx - 19, cy + ty - 15, 38, 30, 6); ctx.fill(); ctx.stroke();
         });
-        Art.drawSteam(ctx, cx, cy - 92, 155, time, 0.34);
+        if (!opts.noSteam) Art.drawSteam(ctx, cx, cy - 92, 155, time, 0.34);
         break;
       }
       case 'clamchowder': {
@@ -2159,7 +2159,7 @@
         ctx.strokeStyle = '#F5D08A'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.moveTo(-28, -10); ctx.lineTo(28, 10); ctx.moveTo(-24, 10); ctx.lineTo(24, -10); ctx.stroke();
         ctx.restore();
-        Art.drawSteam(ctx, cx - 18, cy - 78, 140, time, 0.34);
+        if (!opts.noSteam) Art.drawSteam(ctx, cx - 18, cy - 78, 140, time, 0.34);
         break;
       }
       case 'jeyukbokkeum': {
@@ -2178,7 +2178,7 @@
           Art.roundRect(ctx, -20, -9, 36, 8, 4); ctx.fill();
           ctx.restore();
         });
-        Art.drawSteam(ctx, cx, cy - 82, 140, time, 0.28);
+        if (!opts.noSteam) Art.drawSteam(ctx, cx, cy - 82, 140, time, 0.28);
         break;
       }
       case 'bungeoppang': {
@@ -2314,7 +2314,7 @@
           ctx.fillStyle = '#F2C978';
           ctx.beginPath(); ctx.ellipse(cx, cy + 4, 118, 88, 0, 0, Math.PI * 2); ctx.fill();
         }
-        Art.drawSteam(ctx, cx, cy - 82, 145, time, 0.28);
+        if (!opts.noSteam) Art.drawSteam(ctx, cx, cy - 82, 145, time, 0.28);
         break;
       }
       case 'hotdog': {
@@ -2339,7 +2339,7 @@
             Art.roundRect(ctx, cx + sx - 18, cy + sy - 16, 36, 32, 8); ctx.fill();
           });
         });
-        Art.drawSteam(ctx, cx, cy - 88, 150, time, 0.28);
+        if (!opts.noSteam) Art.drawSteam(ctx, cx, cy - 88, 150, time, 0.28);
         break;
       }
       case 'tonkatsu': {
@@ -2403,7 +2403,7 @@
         bg.addColorStop(0, c1); bg.addColorStop(1, c2);
         ctx.fillStyle = bg;
         ctx.beginPath(); ctx.ellipse(cx, cy, 162, 152, 0, 0, Math.PI * 2); ctx.fill();
-        Art.drawSteam(ctx, cx, cy - 88, 160, time, 0.36);
+        if (!opts.noSteam) Art.drawSteam(ctx, cx, cy - 88, 160, time, 0.36);
         break;
       }
       case 'blueberrysmoothie': {
@@ -2443,7 +2443,7 @@
         Art.roundRect(ctx, cx - 134, cy - 78, 268, 164, 34); ctx.fill();
         ctx.fillStyle = '#F7D278';
         Art.roundRect(ctx, cx - 118, cy - 64, 236, 136, 26); ctx.fill();
-        Art.drawSteam(ctx, cx, cy - 86, 150, time, 0.3);
+        if (!opts.noSteam) Art.drawSteam(ctx, cx, cy - 86, 150, time, 0.3);
         break;
       }
       case 'grilledfish':
@@ -2454,7 +2454,7 @@
         ctx.beginPath(); ctx.ellipse(cx, cy + 12, 128, 56, -0.06, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.fillStyle = 'rgba(255,220,190,0.45)';
         ctx.beginPath(); ctx.ellipse(cx - 24, cy - 4, 68, 22, -0.06, 0, Math.PI * 2); ctx.fill();
-        Art.drawSteam(ctx, cx, cy - 78, 140, time, 0.28);
+        if (!opts.noSteam) Art.drawSteam(ctx, cx, cy - 78, 140, time, 0.28);
         break;
       }
     }
