@@ -595,7 +595,7 @@
       draw(ctx, time, ctxApi) {
         const Art = window.CookingArt;
         // Dish waiting below to be seasoned
-        Art.drawDishBase(ctx, recipe.plate.base, 600, 465, ctxApi.tools.plate, time, {});
+        Art.drawDishBase(ctx, recipe.plate.base, 600, 465, ctxApi.tools.plate, time, { dishKey: recipe.key });
         // Seasoned spice grains resting on dish
         ctx.save();
         grains.forEach((g) => {
@@ -1109,6 +1109,477 @@
     };
   }
 
+  // ==================== 11. SIMMER & LADLE MINI-GAME (국 끓이기 · 국자) ====================
+  function createSimmerStage(recipe) {
+    const potCx = 560, potCy = 415, potR = 162;
+    const bowlCx = 985, bowlCy = 455, bowlR = 88;
+    const simmerCfg = recipe.simmer || {};
+    const brothStart = simmerCfg.brothStart || '#F5E4C3';
+    const brothEnd = simmerCfg.brothEnd || (recipe.accent && recipe.accent.startsWith('#') ? recipe.accent : '#D98245');
+    const sourceItems = (simmerCfg.items && simmerCfg.items.length ? simmerCfg.items : (recipe.panItems || [])).slice(0, 3);
+    while (sourceItems.length < 3) sourceItems.push({ type: 'scallion', label: '대파' });
+
+    const items = sourceItems.map((it, i) => ({
+      ...it,
+      x: 195,
+      y: 295 + i * 118,
+      added: false,
+      inPotAngle: i * 2.1 + 0.4,
+      inPotDist: 56 + (i % 2) * 32,
+    }));
+
+    const bubbles = [];
+    for (let i = 0; i < 16; i++) {
+      bubbles.push({
+        a: Math.random() * Math.PI * 2,
+        d: Math.random() * (potR - 34),
+        r: 4 + Math.random() * 9,
+        phase: Math.random() * Math.PI * 2,
+        speed: 1.8 + Math.random() * 2.2,
+      });
+    }
+
+    let phase = 'add'; // add -> stir -> scoop -> done
+    let stirProgress = 0; // 0..1
+    let scoops = 0;
+    const needScoops = 2;
+    let hasBrothInLadle = false;
+    let lastPt = null;
+    let stirAudioCd = 0;
+    let simmerStarted = false;
+    let finished = false;
+
+    const lerpColor = (c1, c2, t) => {
+      const hex = (c) => {
+        const s = (c || '#D98245').replace('#', '');
+        const n = s.length === 3 ? s.split('').map((x) => x + x).join('') : s.padEnd(6, '0').slice(0, 6);
+        return [parseInt(n.slice(0, 2), 16), parseInt(n.slice(2, 4), 16), parseInt(n.slice(4, 6), 16)];
+      };
+      const a = hex(c1), b = hex(c2);
+      const k = Math.max(0, Math.min(1, t));
+      return `rgb(${Math.round(a[0] + (b[0] - a[0]) * k)}, ${Math.round(a[1] + (b[1] - a[1]) * k)}, ${Math.round(a[2] + (b[2] - a[2]) * k)})`;
+    };
+
+    const updateProgress = (ctxApi) => {
+      const addedFrac = items.filter((x) => x.added).length / items.length;
+      const scoopFrac = scoops / needScoops;
+      const pct = Math.min(1, addedFrac * 0.35 + stirProgress * 0.4 + scoopFrac * 0.25);
+      ctxApi.setProgress(pct);
+    };
+
+    return {
+      onPointerDown(pt, ctxApi) {
+        if (finished) return;
+        if (!simmerStarted) {
+          simmerStarted = true;
+          window.CozyAudio.startSimmer();
+        }
+        if (phase === 'add') {
+          for (const it of items) {
+            if (!it.added && Math.hypot(pt.x - it.x, pt.y - it.y) < 62) {
+              it.added = true;
+              window.CozyAudio.playPlop(items.filter((x) => x.added).length);
+              ctxApi.particles.burst(potCx, potCy, '#FFFFFF', 10, 3.2);
+              ctxApi.particles.floatText(potCx, potCy - 110, `${it.label} 퐁당! 🍲`, '#6A381D');
+              updateProgress(ctxApi);
+              if (items.every((x) => x.added)) {
+                phase = 'stir';
+                ctxApi.particles.floatText(potCx, potCy - 145, '국자로 휘휘 저어주세요!', '#C95A38');
+              }
+              return;
+            }
+          }
+          if (Math.hypot(pt.x - potCx, pt.y - potCy) < potR) {
+            const next = items.find((x) => !x.added);
+            if (next) {
+              next.added = true;
+              window.CozyAudio.playPlop(items.filter((x) => x.added).length);
+              ctxApi.particles.burst(potCx, potCy, '#FFFFFF', 10, 3.2);
+              ctxApi.particles.floatText(potCx, potCy - 110, `${next.label} 퐁당!`, '#6A381D');
+              updateProgress(ctxApi);
+              if (items.every((x) => x.added)) {
+                phase = 'stir';
+                ctxApi.particles.floatText(potCx, potCy - 145, '국자로 휘휘 저어주세요!', '#C95A38');
+              }
+            }
+          }
+        } else if (phase === 'stir') {
+          lastPt = pt;
+          if (Math.hypot(pt.x - potCx, pt.y - potCy) < potR) {
+            stirProgress = Math.min(1, stirProgress + 0.12);
+            items.forEach((it) => { it.inPotAngle += 0.45; });
+            window.CozyAudio.playStir(1.0);
+            ctxApi.particles.burst(pt.x, pt.y, '#FFF8DF', 5, 2.0);
+            updateProgress(ctxApi);
+            if (stirProgress >= 1) {
+              phase = 'scoop';
+              ctxApi.particles.sparkle(potCx, potCy, '#FFE588', 14);
+              ctxApi.particles.floatText(potCx, potCy - 140, '보글보글! 국자로 떠서 그릇에 담아주세요!', '#C95A38');
+            }
+          }
+        } else if (phase === 'scoop') {
+          if (!hasBrothInLadle && Math.hypot(pt.x - potCx, pt.y - potCy) < potR) {
+            hasBrothInLadle = true;
+            window.CozyAudio.playWaterSplash();
+            ctxApi.particles.floatText(potCx, potCy - 95, '한 국자 듬뿍! → 그릇으로', '#6A381D');
+          } else if (hasBrothInLadle && Math.hypot(pt.x - bowlCx, pt.y - bowlCy) < bowlR + 36) {
+            hasBrothInLadle = false;
+            scoops++;
+            window.CozyAudio.playPlop(scoops + 2);
+            ctxApi.particles.burst(bowlCx, bowlCy - 18, brothEnd, 14, 3.6);
+            ctxApi.particles.floatText(bowlCx, bowlCy - 95, scoops >= needScoops ? '따끈하게 완성! ✨' : '호로록~ 한 국자 더!', '#6A381D');
+            updateProgress(ctxApi);
+            if (scoops >= needScoops && !finished) {
+              finished = true;
+              phase = 'done';
+              window.CozyAudio.stopSimmer();
+              ctxApi.particles.sparkle(bowlCx, bowlCy, '#FFE588', 22);
+              setTimeout(() => ctxApi.completeStage(), 550);
+            }
+          }
+        }
+      },
+      onPointerMove(pt, ctxApi) {
+        if (finished || phase !== 'stir' || pt.buttons === 0) return;
+        if (Math.hypot(pt.x - potCx, pt.y - potCy) < potR + 18) {
+          if (lastPt) {
+            const dist = Math.hypot(pt.x - lastPt.x, pt.y - lastPt.y);
+            if (dist > 6) {
+              stirProgress = Math.min(1, stirProgress + dist * 0.0022);
+              items.forEach((it) => { it.inPotAngle += dist * 0.012; });
+              if (stirAudioCd <= 0) {
+                window.CozyAudio.playStir(0.9 + Math.min(0.6, dist * 0.01));
+                stirAudioCd = 0.22;
+              }
+              updateProgress(ctxApi);
+              if (stirProgress >= 1) {
+                phase = 'scoop';
+                ctxApi.particles.sparkle(potCx, potCy, '#FFE588', 14);
+                ctxApi.particles.floatText(potCx, potCy - 140, '보글보글! 국자로 떠서 그릇에 담아주세요!', '#C95A38');
+              }
+            }
+          }
+          lastPt = pt;
+        }
+      },
+      onPointerUp() { lastPt = null; },
+      update(dt) { if (stirAudioCd > 0) stirAudioCd -= dt; },
+      getLadleBrothColor() { return hasBrothInLadle ? lerpColor(brothStart, brothEnd, stirProgress) : null; },
+      draw(ctx, time) {
+        const Art = window.CookingArt;
+        const brothCol = lerpColor(brothStart, brothEnd, Math.max(0.15, stirProgress));
+
+        ctx.save();
+        ctx.fillStyle = '#332C2E'; ctx.strokeStyle = '#52474A'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(potCx, potCy + 4, potR + 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        const glow = 0.55 + Math.sin(time * 6) * 0.2;
+        ctx.strokeStyle = `rgba(255, 118, 66, ${glow})`; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.arc(potCx, potCy + 4, potR + 20, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = '#5C4B42'; ctx.strokeStyle = '#3E312B'; ctx.lineWidth = 3;
+        Art.roundRect(ctx, potCx - potR - 42, potCy - 26, 48, 52, 16); ctx.fill(); ctx.stroke();
+        Art.roundRect(ctx, potCx + potR - 6, potCy - 26, 48, 52, 16); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#E87E62'; ctx.strokeStyle = '#B8543A'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(potCx, potCy, potR + 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FFF7EA';
+        ctx.beginPath(); ctx.arc(potCx, potCy, potR - 4, 0, Math.PI * 2); ctx.fill();
+        const bg = ctx.createRadialGradient(potCx - 35, potCy - 35, 18, potCx, potCy, potR - 10);
+        bg.addColorStop(0, '#FFF5DC'); bg.addColorStop(0.35, brothCol); bg.addColorStop(1, '#8C4D27');
+        ctx.fillStyle = bg;
+        ctx.beginPath(); ctx.arc(potCx, potCy, potR - 10, 0, Math.PI * 2); ctx.fill();
+
+        items.forEach((it) => {
+          if (!it.added) return;
+          const bob = Math.sin(time * 3.5 + it.inPotAngle) * 4;
+          const ix = potCx + Math.cos(it.inPotAngle) * it.inPotDist;
+          const iy = potCy + Math.sin(it.inPotAngle) * it.inPotDist + bob;
+          Art.drawTopping(ctx, it.type, ix, iy, 0.72, it.inPotAngle * 0.4);
+        });
+
+        const bubbleBoost = phase === 'add' ? 0.55 : 1.0;
+        bubbles.forEach((b) => {
+          const p = (Math.sin(time * b.speed + b.phase) + 1) * 0.5;
+          const bx = potCx + Math.cos(b.a) * b.d;
+          const by = potCy + Math.sin(b.a) * b.d;
+          ctx.fillStyle = `rgba(255, 252, 240, ${0.18 + p * 0.34 * bubbleBoost})`;
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.28 + p * 0.35 * bubbleBoost})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(bx, by, b.r * (0.45 + p * 0.7), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        });
+
+        if (phase === 'stir') {
+          ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 10;
+          ctx.beginPath(); ctx.arc(potCx, potCy, potR + 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = '#FFD166'; ctx.lineWidth = 10;
+          ctx.beginPath(); ctx.arc(potCx, potCy, potR + 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * stirProgress); ctx.stroke();
+        }
+        Art.drawSteam(ctx, potCx, potCy - 108, 175, time, phase === 'add' ? 0.25 : 0.48);
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 250, 242, 0.94)'; ctx.strokeStyle = '#E5CFB6'; ctx.lineWidth = 3;
+        Art.roundRect(ctx, 118, 224, 154, 378, 24); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#5B3A29'; ctx.font = '800 15px "Pretendard", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('육수 재료', 195, 252);
+        items.forEach((it) => {
+          ctx.save();
+          ctx.globalAlpha = it.added ? 0.35 : 1;
+          ctx.fillStyle = it.added ? '#EFE4D6' : '#FFF7E8';
+          ctx.strokeStyle = it.added ? '#D5C3AE' : '#E07A5F';
+          ctx.lineWidth = it.added ? 2 : 3;
+          Art.roundRect(ctx, it.x - 54, it.y - 42, 108, 84, 18); ctx.fill(); ctx.stroke();
+          Art.drawTopping(ctx, it.type, it.x, it.y - 8, 0.62, 0);
+          ctx.fillStyle = '#5B3A29'; ctx.font = '700 13px "Pretendard", sans-serif';
+          ctx.fillText(it.added ? `${it.label} ✓` : it.label, it.x, it.y + 30);
+          ctx.restore();
+        });
+        ctx.restore();
+
+        ctx.save();
+        const bowlPulse = (phase === 'scoop' && hasBrothInLadle) ? 1 + Math.sin(time * 7) * 0.045 : 1;
+        ctx.translate(bowlCx, bowlCy);
+        ctx.scale(bowlPulse, bowlPulse);
+        ctx.fillStyle = 'rgba(72, 42, 20, 0.16)';
+        ctx.beginPath(); ctx.ellipse(4, 18, bowlR + 6, bowlR - 2, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFFDF8'; ctx.strokeStyle = phase === 'scoop' && hasBrothInLadle ? '#E07A5F' : '#DECBB6'; ctx.lineWidth = phase === 'scoop' && hasBrothInLadle ? 5 : 4;
+        ctx.beginPath(); ctx.arc(0, 0, bowlR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        const fillAmt = scoops / needScoops;
+        if (fillAmt > 0) {
+          ctx.fillStyle = brothCol;
+          ctx.beginPath(); ctx.arc(0, 0, (bowlR - 14) * (0.68 + fillAmt * 0.3), 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.35)';
+          ctx.beginPath(); ctx.ellipse(-20, -24, 18, 9, -0.4, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = '#F5EDE0';
+          ctx.beginPath(); ctx.arc(0, 0, bowlR - 16, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#5B3A29'; ctx.font = '800 16px "Pretendard", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`그릇 (${scoops}/${needScoops})`, 0, bowlR + 30);
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 250, 240, 0.94)'; ctx.strokeStyle = '#E0C7A8'; ctx.lineWidth = 2.5;
+        Art.roundRect(ctx, 355, 622, 490, 52, 22); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#5B3A29'; ctx.font = '800 17px "Pretendard", sans-serif'; ctx.textAlign = 'center';
+        const msg = phase === 'add' ? '1단계: 왼쪽 재료를 톡 눌러 냄비에 넣어주세요!'
+          : phase === 'stir' ? '2단계: 국자로 냄비를 둥글게 휘휘 저어 끓여요!'
+            : (hasBrothInLadle ? '3단계: 오른쪽 그릇을 톡 눌러 국을 담아주세요!' : '3단계: 끓는 냄비를 톡 눌러 국자로 국을 떠주세요!');
+        ctx.fillText(msg, 600, 654);
+        ctx.restore();
+      },
+      cleanup() { window.CozyAudio.stopSimmer(); },
+    };
+  }
+
+  // ==================== 12. GRILL / FRY & TONGS MINI-GAME (집게로 굽기·튀기기) ====================
+  function createGrillStage(recipe) {
+    const isFry = recipe.grillMode === 'fry';
+    const panCx = 560, panCy = 415, panW = 360, panH = 260;
+    const plateCx = 985, plateCy = 455, plateR = 88;
+    const srcItems = (recipe.panItems || []).slice(0, 3);
+    while (srcItems.length < 3) srcItems.push({ type: 'bacon', label: '구이 재료' });
+
+    const slots = [
+      { x: 465, y: 385 },
+      { x: 655, y: 385 },
+      { x: 560, y: 465 },
+    ];
+    const items = srcItems.map((it, i) => ({
+      ...it,
+      x: 195,
+      y: 295 + i * 118,
+      state: 'tray', // tray -> side1 -> flipped -> ready -> plated
+      cook: 0,
+      slot: slots[i],
+      flipBounce: 0,
+    }));
+
+    let sizzleStarted = false;
+    let finished = false;
+    let platedCount = 0;
+
+    const updateProgress = (ctxApi) => {
+      const score = items.reduce((acc, it) => {
+        if (it.state === 'tray') return acc;
+        if (it.state === 'side1') return acc + 0.2 + it.cook * 0.25;
+        if (it.state === 'flipped') return acc + 0.5 + it.cook * 0.28;
+        if (it.state === 'ready') return acc + 0.82;
+        return acc + 1;
+      }, 0);
+      ctxApi.setProgress(Math.min(1, score / items.length));
+    };
+
+    return {
+      onPointerDown(pt, ctxApi) {
+        if (finished) return;
+        if (!sizzleStarted) {
+          sizzleStarted = true;
+          window.CozyAudio.startSizzle(0.18);
+        }
+        for (const it of items) {
+          if (it.state === 'tray' && Math.hypot(pt.x - it.x, pt.y - it.y) < 62) {
+            it.state = 'side1'; it.cook = 0; it.flipBounce = 1;
+            window.CozyAudio.playPanDrop();
+            ctxApi.particles.burst(it.slot.x, it.slot.y, isFry ? '#FFE599' : '#FFF4DC', 10, 3.0);
+            ctxApi.particles.floatText(it.slot.x, it.slot.y - 68, isFry ? '바삭 튀기기! 🍤' : '치이익~ 🔥', '#8C3B22');
+            updateProgress(ctxApi);
+            return;
+          }
+        }
+        for (const it of items) {
+          if ((it.state === 'side1' || it.state === 'ready') && Math.hypot(pt.x - it.slot.x, pt.y - it.slot.y) < 74) {
+            if (it.state === 'side1' && it.cook >= 0.95) {
+              it.state = 'flipped'; it.cook = 0; it.flipBounce = 1;
+              window.CozyAudio.playFlip();
+              ctxApi.particles.sparkle(it.slot.x, it.slot.y, '#FFE588', 10);
+              ctxApi.particles.floatText(it.slot.x, it.slot.y - 68, '집게로 톡 뒤집기!', '#6A381D');
+              updateProgress(ctxApi);
+              return;
+            }
+            if (it.state === 'ready') {
+              it.state = 'plated'; platedCount++; it.flipBounce = 1;
+              window.CozyAudio.playPlop(platedCount + 1);
+              ctxApi.particles.sparkle(plateCx, plateCy, '#FFE588', 12);
+              ctxApi.particles.floatText(plateCx, plateCy - 95, platedCount >= items.length ? '황금빛 완성! ✨' : `${it.label} 담기!`, '#6A381D');
+              updateProgress(ctxApi);
+              if (platedCount >= items.length && !finished) {
+                finished = true;
+                window.CozyAudio.stopSizzle();
+                setTimeout(() => ctxApi.completeStage(), 500);
+              }
+              return;
+            }
+          }
+        }
+      },
+      onPointerMove() {},
+      onPointerUp() {},
+      update(dt, ctxApi) {
+        items.forEach((it) => {
+          if (it.flipBounce > 0) it.flipBounce = Math.max(0, it.flipBounce - dt * 4);
+          if (it.state === 'side1' || it.state === 'flipped') {
+            if (it.cook < 1) {
+              it.cook = Math.min(1, it.cook + dt * 0.45);
+              if (it.state === 'flipped' && it.cook >= 1) {
+                it.state = 'ready';
+                ctxApi.particles.sparkle(it.slot.x, it.slot.y, '#FFD166', 8);
+              }
+              updateProgress(ctxApi);
+            }
+          }
+        });
+      },
+      draw(ctx, time) {
+        const Art = window.CookingArt;
+        ctx.save();
+        ctx.fillStyle = 'rgba(42, 26, 16, 0.22)';
+        Art.roundRect(ctx, panCx - panW / 2 + 8, panCy - panH / 2 + 16, panW, panH, 42); ctx.fill();
+        if (isFry) {
+          ctx.fillStyle = '#5C646B'; ctx.strokeStyle = '#3C4248'; ctx.lineWidth = 6;
+          Art.roundRect(ctx, panCx - panW / 2, panCy - panH / 2, panW, panH, 42); ctx.fill(); ctx.stroke();
+          const og = ctx.createRadialGradient(panCx - 40, panCy - 40, 20, panCx, panCy, 200);
+          og.addColorStop(0, '#FFE07D'); og.addColorStop(0.7, '#E39A32'); og.addColorStop(1, '#B86E1A');
+          ctx.fillStyle = og;
+          Art.roundRect(ctx, panCx - panW / 2 + 18, panCy - panH / 2 + 18, panW - 36, panH - 36, 30); ctx.fill();
+          for (let i = 0; i < 14; i++) {
+            const bx = panCx - 135 + ((i * 53) % 270);
+            const by = panCy - 85 + ((i * 37) % 170);
+            const r = 4 + Math.sin(time * 7 + i) * 3;
+            ctx.fillStyle = 'rgba(255,250,220,0.55)';
+            ctx.beginPath(); ctx.arc(bx, by, Math.max(2, r), 0, Math.PI * 2); ctx.fill();
+          }
+        } else {
+          ctx.fillStyle = '#2B2829';
+          Art.roundRect(ctx, panCx - 24, panCy - panH / 2 - 44, 48, 52, 12); ctx.fill();
+          ctx.fillStyle = '#322E30'; ctx.strokeStyle = '#4C4547'; ctx.lineWidth = 6;
+          Art.roundRect(ctx, panCx - panW / 2, panCy - panH / 2, panW, panH, 38); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255, 130, 72, 0.25)'; ctx.lineWidth = 4;
+          for (let x = panCx - panW / 2 + 34; x <= panCx + panW / 2 - 34; x += 28) {
+            ctx.beginPath(); ctx.moveTo(x, panCy - panH / 2 + 24); ctx.lineTo(x, panCy + panH / 2 - 24); ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        items.forEach((it) => {
+          if (it.state === 'tray' || it.state === 'plated') return;
+          const sx = it.slot.x, sy = it.slot.y;
+          const scale = 1.0 + Math.sin(it.flipBounce * Math.PI) * 0.28;
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.scale(scale, scale);
+          if (it.state === 'flipped' || it.state === 'ready') {
+            ctx.fillStyle = it.state === 'ready' ? 'rgba(255, 209, 102, 0.42)' : 'rgba(224, 122, 62, 0.24)';
+            ctx.beginPath(); ctx.arc(0, 0, 52, 0, Math.PI * 2); ctx.fill();
+          }
+          Art.drawTopping(ctx, it.type, 0, 0, 1.08, it.state === 'flipped' ? 0.18 : -0.12);
+          if (it.state === 'side1' || it.state === 'flipped') {
+            const col = it.cook >= 0.95 ? '#FFD166' : '#FF8A5B';
+            ctx.strokeStyle = col; ctx.lineWidth = 5;
+            ctx.beginPath(); ctx.arc(0, 0, 48, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * it.cook); ctx.stroke();
+          }
+          ctx.fillStyle = '#FFFDF8'; ctx.font = '800 14px "Pretendard", sans-serif'; ctx.textAlign = 'center';
+          const lbl = (it.state === 'side1' && it.cook >= 0.95) ? '집게로 뒤집기!'
+            : it.state === 'ready' ? '집게로 담기!'
+              : (isFry ? '튀기는 중...' : '굽는 중...');
+          ctx.fillText(lbl, 0, -56);
+          ctx.restore();
+        });
+        Art.drawSteam(ctx, panCx, panCy - 102, 180, time, 0.36);
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 250, 242, 0.94)'; ctx.strokeStyle = '#E5CFB6'; ctx.lineWidth = 3;
+        Art.roundRect(ctx, 118, 224, 154, 378, 24); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#5B3A29'; ctx.font = '800 15px "Pretendard", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(isFry ? '튀김 재료' : '그릴 재료', 195, 252);
+        items.forEach((it) => {
+          const onTray = it.state === 'tray';
+          ctx.save();
+          ctx.globalAlpha = onTray ? 1 : 0.35;
+          ctx.fillStyle = onTray ? '#FFF7E8' : '#EFE4D6';
+          ctx.strokeStyle = onTray ? '#E07A5F' : '#D5C3AE';
+          ctx.lineWidth = onTray ? 3 : 2;
+          Art.roundRect(ctx, it.x - 54, it.y - 42, 108, 84, 18); ctx.fill(); ctx.stroke();
+          Art.drawTopping(ctx, it.type, it.x, it.y - 8, 0.62, 0);
+          ctx.fillStyle = '#5B3A29'; ctx.font = '700 13px "Pretendard", sans-serif';
+          ctx.fillText(onTray ? it.label : `${it.label} ✓`, it.x, it.y + 30);
+          ctx.restore();
+        });
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(72, 42, 20, 0.16)';
+        ctx.beginPath(); ctx.ellipse(plateCx + 4, plateCy + 16, plateR + 6, plateR - 2, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFFDF8'; ctx.strokeStyle = '#DECBB6'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(plateCx, plateCy, plateR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        items.forEach((it, idx) => {
+          if (it.state !== 'plated') return;
+          const a = idx * 2.1 - 0.5;
+          Art.drawTopping(ctx, it.type, plateCx + Math.cos(a) * 28, plateCy + Math.sin(a) * 24, 0.78, a * 0.25);
+        });
+        ctx.fillStyle = '#5B3A29'; ctx.font = '800 16px "Pretendard", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`완성 접시 (${platedCount}/${items.length})`, plateCx, plateCy + plateR + 30);
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 250, 240, 0.94)'; ctx.strokeStyle = '#E0C7A8'; ctx.lineWidth = 2.5;
+        Art.roundRect(ctx, 355, 622, 490, 52, 22); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#5B3A29'; ctx.font = '800 17px "Pretendard", sans-serif'; ctx.textAlign = 'center';
+        const hasTray = items.some((x) => x.state === 'tray');
+        const hasFlip = items.some((x) => x.state === 'side1' && x.cook >= 0.95);
+        const hasReady = items.some((x) => x.state === 'ready');
+        const msg = hasTray ? '1단계: 왼쪽 재료를 집게로 톡 집어 팬에 올려요!'
+          : hasFlip ? '2단계: 노릇해졌어요! 집게로 톡 눌러 뒤집어요!'
+            : hasReady ? '3단계: 다 익은 재료를 집게로 오른쪽 접시에 담아요!'
+              : (isFry ? '바삭하게 튀겨지는 중... 조금만 기다려요!' : '지글지글 맛있게 구워지는 중...');
+        ctx.fillText(msg, 600, 654);
+        ctx.restore();
+      },
+      cleanup() { window.CozyAudio.stopSizzle(); },
+    };
+  }
+
   // ==================== STAGE CONTROLLER ====================
   class CookingStageEngine {
     constructor(canvas, callbacks) {
@@ -1157,6 +1628,8 @@
         dough: '🥖 나무 밀대',
         mix: '🥣 거품기',
         induction: '🥄 우드 주걱',
+        simmer: '🍲 국자',
+        grill: '🥢 셰프 집게',
         season: '🧂 양념통',
         flip: '🍳 뒤집개',
         bake: '🧤 오븐 장갑',
@@ -1180,6 +1653,8 @@
       // Draw real interactive cooking tool following touch/pointer
       if (t === 'wash' && Art.drawSponge) Art.drawSponge(ctx, tx, ty, p.down ? Math.sin(time * 12) * 0.2 : 0.12);
       else if (t === 'induction' && Art.drawSpatula) Art.drawSpatula(ctx, tx, ty, p.down ? -0.45 + Math.sin(time * 10) * 0.22 : -0.25, 'wood');
+      else if (t === 'simmer' && Art.drawLadle) Art.drawLadle(ctx, tx, ty, p.down ? -0.28 + Math.sin(time * 9) * 0.12 : -0.42, this.stage && this.stage.getLadleBrothColor ? this.stage.getLadleBrothColor() : null);
+      else if (t === 'grill' && Art.drawTongs) Art.drawTongs(ctx, tx, ty, p.down ? -0.42 : -0.28, p.down);
       else if (t === 'flip' && Art.drawSpatula) Art.drawSpatula(ctx, tx, ty, p.down ? -0.12 : -0.32, 'steel');
       else if (t === 'season' && Art.drawShaker) Art.drawShaker(ctx, tx, ty, p.down ? 2.4 + Math.sin(time * 18) * 0.25 : 0.18, '#F5C43D');
       else if (t === 'bake' && Art.drawOvenMitt) Art.drawOvenMitt(ctx, p.down ? p.x : 1045, p.down ? p.y : 390, -0.18);
@@ -1197,6 +1672,8 @@
       else if (type === 'dough') this.stage = createDoughStage(recipe);
       else if (type === 'mix') this.stage = createMixStage(recipe);
       else if (type === 'induction') this.stage = createInductionStage(recipe);
+      else if (type === 'simmer') this.stage = createSimmerStage(recipe);
+      else if (type === 'grill') this.stage = createGrillStage(recipe);
       else if (type === 'season') this.stage = createSeasonStage(recipe);
       else if (type === 'flip') this.stage = createFlipStage(recipe);
       else if (type === 'bake') this.stage = createOvenStage(recipe);

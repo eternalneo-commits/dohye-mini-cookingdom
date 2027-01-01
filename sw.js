@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dohye-cookingdom-v1';
+const CACHE_NAME = 'dohye-cookingdom-v2';
 const ASSETS = [
   './',
   './index.html',

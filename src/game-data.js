@@ -40,6 +40,8 @@
     dough: { title: '반죽 밀기', icon: '🥖', hint: '밀대를 위아래로 부드럽게 밀어 반죽을 동그랗게 펴주세요!' },
     mix: { title: '섞기 & 휘젓기', icon: '🥣', hint: '재료를 톡 눌러 넣고 둥글게 휘휘 저어 섞어주세요!' },
     induction: { title: '인덕션 & 팬 조리', icon: '🎛️', hint: '인덕션 전원(⏻)과 화력(+)을 누른 뒤, 재료를 팬에 넣어 볶아주세요!' },
+    simmer: { title: '국 끓이기 & 국자', icon: '🍲', hint: '냄비에 재료를 넣고 국자로 휘휘 저어 끓인 뒤 그릇에 담아주세요!' },
+    grill: { title: '집게로 굽기·튀기기', icon: '🥢', hint: '집게로 재료를 집어 올리고 노릇해지면 뒤집어 접시에 담아주세요!' },
     season: { title: '양념 톡톡', icon: '🧂', hint: '양념통을 톡톡 흔들어 맛있게 간을 맞춰주세요!' },
     flip: { title: '굽기 & 뒤집기', icon: '🥞', hint: '반죽을 올리고 기포가 올라오면 위로 스윽 밀어 뒤집어주세요!' },
     bake: { title: '미니 오븐 굽기', icon: '🔥', hint: '오븐 다이얼을 눌러 포근하게 구워 꺼내주세요!' },
@@ -1297,6 +1299,48 @@
   }
 
   /** Build any of the 400 sequential missions with zero clustering and fair 102-dish rotation */
+  // Diverse cooking tool assignments: soup simmering with ladle (국자) & grilling/frying with tongs (집게)
+  const SIMMER_DISHES = {
+    potatosoup:     { brothStart: '#FFF9E8', brothEnd: '#E8D2A0' },
+    ramen:          { brothStart: '#FFF1D6', brothEnd: '#D48A42' },
+    galbitang:      { brothStart: '#FAF6EB', brothEnd: '#D8C296' },
+    samgyetang:     { brothStart: '#FAF7ED', brothEnd: '#DFCBA0' },
+    doenjangjjigae: { brothStart: '#F2E0BD', brothEnd: '#9E622E' },
+    kimchijjigae:   { brothStart: '#FAD4C0', brothEnd: '#C8422B' },
+    tteokbokki:     { brothStart: '#FCD4BE', brothEnd: '#DC5338' },
+    curry:          { brothStart: '#F5E4B8', brothEnd: '#C27422' },
+    clamchowder:    { brothStart: '#FFFDF5', brothEnd: '#E5D3B3' },
+    tomyum:         { brothStart: '#FBE0C8', brothEnd: '#D9542E' },
+    pho:            { brothStart: '#FAF4E6', brothEnd: '#C7A068' },
+    udon:           { brothStart: '#F7EEDB', brothEnd: '#B8844A' },
+    jjamppong:      { brothStart: '#FAD0BE', brothEnd: '#C93A24' },
+    mapotofu:       { brothStart: '#FAD4C2', brothEnd: '#C4452B' },
+    risotto:        { brothStart: '#FAF3E4', brothEnd: '#C9B18A' },
+    bulgogi:        { brothStart: '#EAD8C0', brothEnd: '#8C5430' },
+  };
+  const GRILL_DISHES = {
+    skewer:       { mode: 'grill' },
+    steak:        { mode: 'grill' },
+    bbqribs:      { mode: 'grill' },
+    grilledfish:  { mode: 'grill' },
+    lobster:      { mode: 'grill' },
+    kingcrab:     { mode: 'grill' },
+    gambas:       { mode: 'grill' },
+    hotdog:       { mode: 'grill' },
+    roastturkey:  { mode: 'grill' },
+    sundae:       { mode: 'grill' },
+    friedchicken: { mode: 'fry' },
+    tonkatsu:     { mode: 'fry' },
+    fishandchips: { mode: 'fry' },
+    fries:        { mode: 'fry' },
+    corndog:      { mode: 'fry' },
+    churros:      { mode: 'fry' },
+  };
+  const BOWL_FIX_KEYS = new Set([
+    'potatosoup', 'galbitang', 'samgyetang', 'doenjangjjigae', 'kimchijjigae',
+    'clamchowder', 'tomyum', 'pho', 'udon', 'jjamppong', 'naengmyeon', 'popcorn', 'melonbingsu',
+  ]);
+
   function getMission(levelNum) {
     const idx = levelNum - 1;
     const pageNum = Math.floor(idx / MISSIONS_PER_PAGE) + 1;
@@ -1316,13 +1360,40 @@
       displayName = (prefix + baseName).trim();
     }
 
-    const steps = arch.flow.map((type) => ({
+    // Upgrade flow with simmer (국 끓이기·국자) & grill/fry (집게) for authentic tool diversity
+    let flow = arch.flow.slice();
+    let simmer = arch.simmer || null;
+    let grillMode = arch.grillMode || null;
+    if (SIMMER_DISHES[key]) {
+      simmer = { ...SIMMER_DISHES[key] };
+      if (flow.includes('induction')) flow = flow.map((t) => (t === 'induction' ? 'simmer' : t));
+      else if (flow.includes('mix')) flow = flow.map((t) => (t === 'mix' ? 'simmer' : t));
+      else if (!flow.includes('simmer')) flow.splice(Math.max(1, flow.length - 1), 0, 'simmer');
+    } else if (GRILL_DISHES[key]) {
+      grillMode = GRILL_DISHES[key].mode;
+      if (flow.includes('induction')) flow = flow.map((t) => (t === 'induction' ? 'grill' : t));
+      else if (flow.includes('flip')) flow = flow.map((t) => (t === 'flip' ? 'grill' : t));
+      else if (!flow.includes('grill')) flow.splice(Math.max(1, flow.length - 1), 0, 'grill');
+    }
+
+    const plate = BOWL_FIX_KEYS.has(key)
+      ? { ...arch.plate, base: 'soup' }
+      : arch.plate;
+
+    const steps = flow.map((type) => ({
       id: type,
-      ...STEP_META[type],
+      ...(STEP_META[type] || STEP_META.plate),
+      ...(type === 'grill' && grillMode === 'fry'
+        ? { title: '집게로 바삭 튀기기', icon: '🍤', hint: '집게로 재료를 기름에 넣고 노릇하게 튀겨 접시에 건져주세요!' }
+        : {}),
     }));
 
     return {
       ...arch,
+      flow,
+      plate,
+      ...(simmer ? { simmer } : {}),
+      ...(grillMode ? { grillMode } : {}),
       level: levelNum,
       page: pageNum,
       id: `stage_${levelNum}`,

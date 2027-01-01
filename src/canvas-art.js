@@ -556,22 +556,72 @@
     ctx.restore();
   };
 
-  /** Stainless chef plating tongs (셰프 집게) */
+  /** Stainless chef tongs (셰프 집게) with wood grip & spring hinge */
   Art.drawTongs = function (ctx, x, y, angle = -0.5, pinching = false) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
-    const spread = pinching ? 5 : 16;
-    ctx.strokeStyle = '#8C99A4'; ctx.lineWidth = 7; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(0, 72); ctx.quadraticCurveTo(-spread, 24, -spread * 0.7, -14); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, 72); ctx.quadraticCurveTo(spread, 24, spread * 0.7, -14); ctx.stroke();
+    const spread = pinching ? 4 : 18;
+    // Drop shadow
+    ctx.strokeStyle = 'rgba(40, 24, 14, 0.16)'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(3, 76); ctx.quadraticCurveTo(-spread + 3, 27, -spread * 0.65 + 3, -11); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(3, 76); ctx.quadraticCurveTo(spread + 3, 27, spread * 0.65 + 3, -11); ctx.stroke();
+    // Stainless arms
+    ctx.strokeStyle = '#7E8D99'; ctx.lineWidth = 7.5;
+    ctx.beginPath(); ctx.moveTo(0, 72); ctx.quadraticCurveTo(-spread, 24, -spread * 0.65, -14); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, 72); ctx.quadraticCurveTo(spread, 24, spread * 0.65, -14); ctx.stroke();
     ctx.strokeStyle = '#F2F6FA'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(0, 72); ctx.quadraticCurveTo(-spread, 24, -spread * 0.7, -14); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, 72); ctx.quadraticCurveTo(spread, 24, spread * 0.7, -14); ctx.stroke();
-    // Scalloped rubber tips
-    ctx.fillStyle = '#E07A5F';
-    Art.roundRect(ctx, -spread * 0.7 - 6, -24, 12, 16, 4); ctx.fill();
-    Art.roundRect(ctx, spread * 0.7 - 6, -24, 12, 16, 4); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, 72); ctx.quadraticCurveTo(-spread, 24, -spread * 0.65, -14); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, 72); ctx.quadraticCurveTo(spread, 24, spread * 0.65, -14); ctx.stroke();
+    // Wooden grip inserts
+    ctx.strokeStyle = '#B57B4C'; ctx.lineWidth = 6.5;
+    ctx.beginPath(); ctx.moveTo(-spread * 0.36, 50); ctx.lineTo(-spread * 0.72, 22); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(spread * 0.36, 50); ctx.lineTo(spread * 0.72, 22); ctx.stroke();
+    // Hinge cap at top
+    ctx.fillStyle = '#E07A5F'; ctx.strokeStyle = '#A84B32'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 72, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Scalloped silicone tips
+    ctx.fillStyle = '#E07A5F'; ctx.strokeStyle = '#B35339'; ctx.lineWidth = 1.6;
+    Art.roundRect(ctx, -spread * 0.65 - 6.5, -26, 13, 18, 5); ctx.fill(); ctx.stroke();
+    Art.roundRect(ctx, spread * 0.65 - 6.5, -26, 13, 18, 5); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  };
+
+  /** Cozy soup ladle (국자) with optional shimmering broth scoop */
+  Art.drawLadle = function (ctx, x, y, angle = -0.35, brothColor = null) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    // Soft shadow
+    ctx.strokeStyle = 'rgba(40, 24, 14, 0.16)'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(4, -6); ctx.lineTo(4, 108); ctx.stroke();
+    // Long stainless shaft
+    ctx.strokeStyle = '#8F9CA6'; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(0, 62); ctx.stroke();
+    ctx.strokeStyle = '#F2F6FA'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-1, -10); ctx.lineTo(-1, 62); ctx.stroke();
+    // Warm wooden handle
+    ctx.fillStyle = '#B87C4C'; ctx.strokeStyle = '#8A5630'; ctx.lineWidth = 2.5;
+    Art.roundRect(ctx, -7, 56, 14, 52, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#E8BE8E';
+    ctx.beginPath(); ctx.arc(0, 96, 2.5, 0, Math.PI * 2); ctx.fill();
+    // Deep ladle bowl
+    ctx.fillStyle = 'rgba(40, 24, 14, 0.18)';
+    ctx.beginPath(); ctx.ellipse(2, -16, 28, 22, 0, 0, Math.PI * 2); ctx.fill();
+    const lg = ctx.createRadialGradient(-8, -24, 4, 0, -18, 28);
+    lg.addColorStop(0, '#FFFFFF'); lg.addColorStop(0.65, '#C8D3DC'); lg.addColorStop(1, '#8493A0');
+    ctx.fillStyle = lg; ctx.strokeStyle = '#6A7885'; ctx.lineWidth = 2.8;
+    ctx.beginPath(); ctx.ellipse(0, -18, 26, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Optional broth inside the ladle
+    if (brothColor) {
+      ctx.fillStyle = brothColor;
+      ctx.beginPath(); ctx.ellipse(0, -17, 20, 14.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.beginPath(); ctx.ellipse(-7, -22, 7, 3.2, -0.35, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.beginPath(); ctx.ellipse(-8, -25, 8, 3.5, -0.3, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.restore();
   };
 
@@ -1117,10 +1167,108 @@
     ctx.restore();
   };
 
-  /** Painterly Base Dish Renderer for all 24 recipes */
+  // Cached HTMLImageElements for all 102 illustrated dish photos
+  const _dishImgCache = new Map();
+  Art.getDishImage = function (dishKey) {
+    if (!dishKey) return null;
+    if (_dishImgCache.has(dishKey)) {
+      const entry = _dishImgCache.get(dishKey);
+      return entry.complete && entry.naturalWidth > 0 ? entry : null;
+    }
+    const assets = window.COOKINGDOM_ASSETS;
+    const src = (assets && assets.dishes && assets.dishes[dishKey]) || (assets && assets[dishKey]);
+    if (!src || typeof src !== 'string' || !src.startsWith('data:image')) return null;
+    const img = new Image();
+    img.src = src;
+    _dishImgCache.set(dishKey, img);
+    return img.complete && img.naturalWidth > 0 ? img : null;
+  };
+
+  /** Photo-accurate Base Dish Renderer matching the menu illustration inside the chosen plate */
   Art.drawDishBase = function (ctx, baseId, cx, cy, plateTool, time, opts = {}) {
-    const isBowl = ['ramen', 'tteokbokki', 'donburi', 'creamudon', 'bingsu_berry', 'bingsu_mango'].includes(baseId);
-    const isGlass = ['latte_coffee', 'latte_matcha', 'ade_peach'].includes(baseId);
+    const bowlBases = ['ramen', 'tteokbokki', 'donburi', 'creamudon', 'bingsu_berry', 'bingsu_mango', 'soup', 'salad', 'bibimbap', 'dumpling'];
+    const drinkBases = ['latte_coffee', 'latte_matcha', 'ade_peach'];
+    const isBowl = bowlBases.includes(baseId);
+    const isGlass = drinkBases.includes(baseId);
+
+    const dishImg = opts.dishKey ? Art.getDishImage(opts.dishKey) : null;
+    if (dishImg) {
+      // Draw the user's chosen ceramic plate/board/bowl underneath so customization always shines
+      if (!isGlass) {
+        Art.drawCeramicPlate(ctx, cx, cy + (isBowl ? 0 : 12), isBowl ? 210 : 222, isBowl ? 198 : 186, plateTool, isBowl);
+      } else {
+        // Cozy cork coaster under drinks
+        ctx.save();
+        ctx.fillStyle = 'rgba(72, 42, 20, 0.16)';
+        ctx.beginPath(); ctx.ellipse(cx + 3, cy + 124, 134, 42, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#E5C399'; ctx.strokeStyle = '#C49A6C'; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.ellipse(cx, cy + 114, 128, 36, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.save();
+      const rx = isGlass ? 148 : (isBowl ? 180 : 190);
+      const ry = isGlass ? 156 : (isBowl ? 170 : 158);
+      const oy = isGlass ? -6 : (isBowl ? 0 : 12);
+
+      // Soft clipping frame nestled inside the rim of the ceramic plate/bowl
+      ctx.beginPath();
+      if (isGlass) {
+        Art.roundRect(ctx, cx - rx, cy + oy - ry, rx * 2, ry * 2, 48);
+      } else {
+        ctx.ellipse(cx, cy + oy, rx, ry, 0, 0, Math.PI * 2);
+      }
+      ctx.save();
+      ctx.clip();
+
+      // Cover-fit image so dish photo fills plate smoothly without borders or distortion
+      const iw = dishImg.naturalWidth || 1;
+      const ih = dishImg.naturalHeight || 1;
+      const boxW = rx * 2;
+      const boxH = ry * 2;
+      const zoom = opts.photoZoom || 1.06;
+      const scale = Math.max(boxW / iw, boxH / ih) * zoom;
+      const dw = iw * scale;
+      const dh = ih * scale;
+      ctx.drawImage(dishImg, cx - dw / 2, cy + oy - dh / 2, dw, dh);
+
+      // Subtle inner vignette so photo blends physically inside the ceramic rim
+      const vig = ctx.createRadialGradient(cx, cy + oy, Math.min(rx, ry) * 0.58, cx, cy + oy, Math.max(rx, ry) * 1.02);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(0.84, 'rgba(72,44,24,0.06)');
+      vig.addColorStop(1, 'rgba(72,44,24,0.28)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(cx - rx - 4, cy + oy - ry - 4, boxW + 8, boxH + 8);
+      ctx.restore();
+
+      // Delicate ceramic rim specular highlight
+      ctx.strokeStyle = isGlass ? 'rgba(255,255,255,0.65)' : 'rgba(255,253,248,0.65)';
+      ctx.lineWidth = isGlass ? 5 : 4;
+      ctx.beginPath();
+      if (isGlass) {
+        Art.roundRect(ctx, cx - rx, cy + oy - ry, rx * 2, ry * 2, 48);
+      } else {
+        ctx.ellipse(cx, cy + oy, rx, ry, 0, 0, Math.PI * 2);
+      }
+      ctx.stroke();
+
+      // Lava cake interactive ooze overlay when tapped open
+      const lavaFlow = opts.lavaFlow || 0;
+      if (baseId === 'lavacake' && lavaFlow > 0) {
+        const oozeGrad = ctx.createRadialGradient(cx + 22, cy + 56, 8, cx + 24, cy + 60, 88 * lavaFlow);
+        oozeGrad.addColorStop(0, 'rgba(106,50,25,0.88)'); oozeGrad.addColorStop(0.7, 'rgba(61,25,10,0.82)'); oozeGrad.addColorStop(1, 'rgba(38,14,5,0)');
+        ctx.fillStyle = oozeGrad;
+        ctx.beginPath(); ctx.ellipse(cx + 18, cy + 58, 78 * lavaFlow, 42 * lavaFlow, 0.18, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Gentle steam for warm dishes (skip cold drinks, bingsu, salads, macarons, icecream)
+      const coldKeys = ['bingsu_berry', 'bingsu_mango', 'latte_coffee', 'latte_matcha', 'ade_peach', 'salad', 'macaron', 'donut', 'shortcake', 'tiramisu', 'brownie', 'crepe', 'gimbap', 'sushiplate'];
+      if (!isGlass && !coldKeys.includes(baseId) && !opts.noSteam) {
+        Art.drawSteam(ctx, cx, cy - 92, 155, time, 0.28);
+      }
+      ctx.restore();
+      return;
+    }
 
     if (!isGlass) {
       Art.drawCeramicPlate(ctx, cx, cy + (isBowl ? 0 : 12), isBowl ? 205 : 216, isBowl ? 194 : 178, plateTool, isBowl);
