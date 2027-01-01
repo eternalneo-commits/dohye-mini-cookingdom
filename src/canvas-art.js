@@ -1359,6 +1359,16 @@
         });
         break;
       }
+      case 'ketchup': {
+        // Cute ramekin cup of glossy red ketchup
+        ctx.fillStyle = '#FFFDF8'; ctx.strokeStyle = '#D9CFC4'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.ellipse(0, 3, 15, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#D93B2B';
+        ctx.beginPath(); ctx.ellipse(0, 2, 11.5, 8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,220,210,0.65)';
+        ctx.beginPath(); ctx.ellipse(-4, 0, 4, 2, -0.3, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
     }
     ctx.restore();
   };
