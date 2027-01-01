@@ -1,15 +1,15 @@
-const CACHE_NAME = 'dohye-cookingdom-v9';
+const CACHE_NAME = 'dohye-cookingdom-v10';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './src/styles.css?v=6',
-  './src/audio.js?v=6',
-  './src/game-data.js?v=6',
-  './src/canvas-art.js?v=6',
-  './src/minigames.js?v=6',
-  './src/app.js?v=6',
-  './assets/assets.js?v=6',
+  './src/styles.css?v=10',
+  './src/audio.js?v=10',
+  './src/game-data.js?v=10',
+  './src/canvas-art.js?v=10',
+  './src/minigames.js?v=10',
+  './src/app.js?v=10',
+  './assets/assets.js?v=10',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/favicon.png'
@@ -23,9 +23,11 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+      .then(() => self.clients.matchAll({ type: 'window', includeUncontrolled: true }))
+      .then((clients) => Promise.all(clients.map((client) => (client.navigate ? client.navigate(client.url) : Promise.resolve()))))
   );
 });
 
