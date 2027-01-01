@@ -270,6 +270,9 @@
       bounce: 0,
       hop: 0,
       rot: (idx - 1) * 0.25,
+      flipAngle: 0,
+      flipTarget: 0,
+      seared: 0,
     }));
 
     let oilPoured = false;
@@ -353,21 +356,43 @@
           }
         }
 
-        // 5) Stir / Sauté inside the sizzling pan once all ingredients are dropped!
+        // 5) Stir / Sauté & Flip inside the sizzling pan once all ingredients are dropped!
         if (allInPan() && Math.hypot(pt.x - 600, pt.y - 395) < 175) {
           isStirring = true;
           lastPt = pt;
+          // Direct tap on an item tosses & flips it with the spatula!
+          for (const it of panItems) {
+            if (Math.hypot(pt.x - it.targetX, pt.y - it.targetY) < 62) {
+              it.flipTarget += Math.PI;
+              it.bounce = 1;
+              it.hop = 34;
+              it.seared = Math.min(1, it.seared + 0.35);
+              window.CozyAudio.playFlip();
+              ctxApi.particles.sparkle(it.targetX, it.targetY - 22, '#FFE08A', 7);
+              ctxApi.particles.floatText(it.targetX, it.targetY - 58, '휙~ 뒤집기! ✨', '#B85024');
+              break;
+            }
+          }
         }
       },
       onPointerMove(pt, ctxApi) {
         if (!isStirring || !allInPan() || finished) return;
         const dist = lastPt ? Math.hypot(pt.x - lastPt.x, pt.y - lastPt.y) : 0;
         if (dist > 5 && Math.hypot(pt.x - 600, pt.y - 395) < 185) {
-          stirProgress = Math.min(1, stirProgress + dist * 0.00095);
+          stirProgress = Math.min(1, stirProgress + dist * 0.00105);
           window.CozyAudio.playStir(1.2);
           panItems.forEach((it, idx) => {
-            it.hop = Math.sin(stirProgress * 28 + idx * 2) * 14;
+            it.hop = Math.max(it.hop, Math.abs(Math.sin(stirProgress * 28 + idx * 2)) * 22);
             it.rot += 0.06 * (idx % 2 ? 1 : -1);
+            it.seared = Math.min(1, it.seared + dist * 0.0016);
+            // Spatula physically flips each ingredient it sweeps across!
+            if (Math.hypot(pt.x - it.targetX, pt.y - it.targetY) < 58 && Math.abs(it.flipTarget - it.flipAngle) < 0.25) {
+              it.flipTarget += Math.PI;
+              it.hop = 36;
+              window.CozyAudio.playFlip();
+              ctxApi.particles.sparkle(it.targetX, it.targetY - 18, '#FFE08A', 5);
+              if (Math.random() > 0.45) ctxApi.particles.floatText(it.targetX, it.targetY - 56, ' 뒤집기! 🔄', '#C95A2B');
+            }
           });
           if (Math.random() > 0.78) ctxApi.particles.sparkle(pt.x, pt.y, '#FFE08A', 3);
           if (Math.random() > 0.92) ctxApi.particles.floatText(600 + (Math.random() - 0.5) * 120, 270, '지글지글~ 🔥', '#C95A2B');
@@ -398,7 +423,14 @@
             }
           }
           if (it.bounce > 0) it.bounce = Math.max(0, it.bounce - dt * 3.8);
-          if (it.hop !== 0 && !isStirring) it.hop *= 0.85;
+          if (Math.abs(it.flipTarget - it.flipAngle) > 0.01) {
+            const diff = it.flipTarget - it.flipAngle;
+            it.flipAngle += diff * Math.min(1, dt * 11);
+          } else {
+            it.flipAngle = it.flipTarget;
+          }
+          if (it.hop > 0.5) it.hop *= Math.pow(0.08, dt);
+          else it.hop = 0;
         });
 
         for (let i = splashRings.length - 1; i >= 0; i--) {
@@ -478,11 +510,28 @@
           ctx.globalAlpha = 1;
         });
 
-        // 3) Draw Ingredients in Pan OR Flying along Parabolic Arc!
+        // 3) Draw Ingredients in Pan (with 3D flip & sear glow!) OR Flying along Parabolic Arc!
         panItems.forEach((it) => {
           if (it.state === 'inPan') {
             const scale = 1.08 + Math.sin(it.bounce * Math.PI) * 0.32;
-            Art.drawTopping(ctx, it.type, it.targetX, it.targetY - Math.abs(it.hop), scale, it.rot);
+            const hopY = Math.abs(it.hop);
+            const flipCos = Math.cos(it.flipAngle || 0);
+            const flipScaleX = Math.abs(flipCos) < 0.14 ? (flipCos < 0 ? -0.14 : 0.14) : flipCos;
+            ctx.save();
+            // Airborne shadow on sizzling pan surface
+            if (hopY > 1) {
+              ctx.fillStyle = `rgba(0, 0, 0, ${Math.min(0.32, 0.12 + hopY * 0.004)})`;
+              ctx.beginPath(); ctx.ellipse(it.targetX, it.targetY + 12, Math.max(14, 28 - hopY * 0.25), 9, 0, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.translate(it.targetX, it.targetY - hopY);
+            if (it.seared > 0.15) {
+              ctx.fillStyle = `rgba(255, 198, 92, ${it.seared * 0.28})`;
+              ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.rotate(it.rot);
+            ctx.scale(scale * flipScaleX, scale);
+            Art.drawTopping(ctx, it.type, 0, 0, 1.0, 0);
+            ctx.restore();
           } else if (it.state === 'flying') {
             const t = it.flyT;
             const x = it.trayX + (it.targetX - it.trayX) * t;

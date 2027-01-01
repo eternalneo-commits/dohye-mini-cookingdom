@@ -1163,6 +1163,202 @@
         ctx.beginPath(); ctx.arc(0, 0, 12.5, -0.4, Math.PI + 0.4); ctx.fill();
         break;
       }
+      case 'tofu': {
+        ctx.fillStyle = '#E6DEC8'; Art.roundRect(ctx, -16, -11, 32, 26, 5); ctx.fill();
+        ctx.fillStyle = '#FFFDF5'; ctx.strokeStyle = '#DFD2B8'; ctx.lineWidth = 2;
+        Art.roundRect(ctx, -16, -15, 32, 24, 5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.7)';
+        ctx.fillRect(-10, -10, 10, 5);
+        break;
+      }
+      case 'potato': {
+        ctx.fillStyle = '#C9985E'; ctx.strokeStyle = '#996C3B'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(0, 0, 19, 14, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#8C5F30';
+        ctx.beginPath(); ctx.arc(-6, -4, 1.8, 0, Math.PI * 2); ctx.arc(7, 3, 1.8, 0, Math.PI * 2); ctx.arc(2, -6, 1.5, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case 'fries': {
+        ctx.fillStyle = '#E09A2D';
+        [[-10, -2, -0.2], [-2, -4, 0.05], [6, -1, 0.22], [11, 2, 0.35]].forEach(([fx, fy, r]) => {
+          ctx.save(); ctx.translate(fx, fy); ctx.rotate(r);
+          ctx.fillStyle = '#F7C948'; ctx.strokeStyle = '#C98924'; ctx.lineWidth = 1.6;
+          Art.roundRect(ctx, -4, -17, 8, 34, 3); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        });
+        break;
+      }
+      case 'fish': {
+        ctx.fillStyle = '#E8AA42'; ctx.strokeStyle = '#B8761F'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.ellipse(0, 0, 22, 12, -0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FFF5D6';
+        ctx.beginPath(); ctx.ellipse(-2, -2, 14, 6, -0.1, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#D9942E';
+        ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(25, -8); ctx.lineTo(25, 8); ctx.closePath(); ctx.fill();
+        break;
+      }
+      case 'noodle': {
+        ctx.strokeStyle = '#F5D26B'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+        for (let i = -1; i <= 1; i++) {
+          ctx.beginPath();
+          ctx.moveTo(-18, i * 8);
+          ctx.bezierCurveTo(-6, i * 8 - 8, 6, i * 8 + 8, 18, i * 8);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = '#FFF4C2'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-16, -2); ctx.bezierCurveTo(-4, -9, 6, 6, 16, -1); ctx.stroke();
+        break;
+      }
+      case 'rice': {
+        ctx.fillStyle = '#FFFDF7'; ctx.strokeStyle = '#E3D7C3'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(0, 2, 18, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(210,196,170,0.6)';
+        [[-6,-2],[4,-4],[8,4],[-4,6],[0,0]].forEach(([rx, ry]) => {
+          ctx.beginPath(); ctx.ellipse(rx, ry, 3.2, 1.8, 0.3, 0, Math.PI * 2); ctx.fill();
+        });
+        break;
+      }
+      case 'meat': {
+        ctx.fillStyle = '#A84836'; ctx.strokeStyle = '#6E281C'; ctx.lineWidth = 2.2;
+        Art.roundRect(ctx, -20, -12, 40, 24, 10); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#F5D8CE'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(-12, -5); ctx.quadraticCurveTo(0, 2, 13, -4); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-10, 5); ctx.quadraticCurveTo(2, 0, 12, 6); ctx.stroke();
+        break;
+      }
+      case 'chicken': {
+        ctx.fillStyle = '#DF953E'; ctx.strokeStyle = '#A35E1B'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.ellipse(-4, 0, 16, 12, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FFF5E0'; ctx.strokeStyle = '#D9C3A3'; ctx.lineWidth = 2;
+        Art.roundRect(ctx, 9, -4, 12, 8, 3); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(21, -4, 4, 0, Math.PI * 2); ctx.arc(21, 4, 4, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case 'kimchi': {
+        ctx.fillStyle = '#E04D32'; ctx.strokeStyle = '#9E2918'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-18, 6); ctx.quadraticCurveTo(-4, -16, 18, -4); ctx.quadraticCurveTo(8, 16, -18, 6); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#FFD1BA'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-10, 2); ctx.quadraticCurveTo(0, -6, 10, -1); ctx.stroke();
+        break;
+      }
+      case 'chili': {
+        ctx.fillStyle = '#E03B2E'; ctx.strokeStyle = '#991E16'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(0, 2, 16, 7, -0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#4C8C3A'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(12, -4); ctx.lineTo(18, -10); ctx.stroke();
+        break;
+      }
+      case 'garlic': {
+        ctx.fillStyle = '#FFF9E8'; ctx.strokeStyle = '#D6C5A3'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(0, 2, 13, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#E0D2B4'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(0, 2, 7, -1.2, 1.2); ctx.stroke();
+        break;
+      }
+      case 'clam': {
+        ctx.fillStyle = '#8C929A'; ctx.strokeStyle = '#585E66'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 4, 15, Math.PI, 0); ctx.quadraticCurveTo(0, 18, -15, 4); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#C9CED4'; ctx.lineWidth = 1.5;
+        for (let i = -2; i <= 2; i++) {
+          ctx.beginPath(); ctx.moveTo(0, 10); ctx.lineTo(i * 6, -6); ctx.stroke();
+        }
+        break;
+      }
+      case 'dumpling': {
+        ctx.fillStyle = '#FFF8E8'; ctx.strokeStyle = '#D6C0A2'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(0, 4, 16, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#C9B08F'; ctx.lineWidth = 1.6;
+        [-8, -3, 3, 8].forEach((px) => {
+          ctx.beginPath(); ctx.moveTo(px, -10); ctx.lineTo(px * 0.6, -2); ctx.stroke();
+        });
+        break;
+      }
+      case 'carrot': {
+        ctx.fillStyle = '#EE782E'; ctx.strokeStyle = '#B85014'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#F7A459';
+        ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case 'broccoli': {
+        ctx.fillStyle = '#85B865';
+        Art.roundRect(ctx, -5, 2, 10, 14, 4); ctx.fill();
+        ctx.fillStyle = '#4B8E42';
+        ctx.beginPath(); ctx.arc(-8, -4, 9, 0, Math.PI * 2); ctx.arc(8, -4, 9, 0, Math.PI * 2); ctx.arc(0, -10, 10, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case 'corn': {
+        ctx.fillStyle = '#F7CF48'; ctx.strokeStyle = '#C99824'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(-6, -2, 8, 0, Math.PI * 2); ctx.arc(6, -2, 8, 0, Math.PI * 2); ctx.arc(0, 7, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        break;
+      }
+      case 'blueberry': {
+        [[-7, 3], [7, 2], [0, -6]].forEach(([bx, by]) => {
+          ctx.fillStyle = '#4B5B9A'; ctx.strokeStyle = '#2F3B6E'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.arc(bx, by, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#8FA0D8';
+          ctx.beginPath(); ctx.arc(bx - 2.5, by - 2.5, 2.5, 0, Math.PI * 2); ctx.fill();
+        });
+        break;
+      }
+      case 'melon': {
+        ctx.fillStyle = '#A8E07E'; ctx.strokeStyle = '#6FA64A'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#E0F7C8';
+        ctx.beginPath(); ctx.arc(-4, -4, 5, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case 'tteok': {
+        ctx.fillStyle = '#FFF8EC'; ctx.strokeStyle = '#E0684C'; ctx.lineWidth = 2.4;
+        Art.roundRect(ctx, -18, -8, 36, 16, 8); ctx.fill(); ctx.stroke();
+        break;
+      }
+      case 'onion': {
+        ctx.fillStyle = '#F5EEF2'; ctx.strokeStyle = '#B89AB0'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#DEC8D8'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.stroke();
+        break;
+      }
+      case 'crab': {
+        ctx.fillStyle = '#E85D42'; ctx.strokeStyle = '#B0341E'; ctx.lineWidth = 2;
+        Art.roundRect(ctx, -18, -9, 36, 18, 9); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FFF2EB';
+        Art.roundRect(ctx, -10, -5, 16, 8, 4); ctx.fill();
+        break;
+      }
+      case 'cinnamon': {
+        ctx.fillStyle = '#B56E34'; ctx.strokeStyle = '#7D451B'; ctx.lineWidth = 2;
+        Art.roundRect(ctx, -18, -7, 36, 14, 6); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#E8B87E'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-12, -2); ctx.lineTo(12, -2); ctx.stroke();
+        break;
+      }
+      case 'bread': {
+        ctx.fillStyle = '#E6B26B'; ctx.strokeStyle = '#B37630'; ctx.lineWidth = 2.2;
+        Art.roundRect(ctx, -18, -11, 36, 22, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FFF4D8';
+        Art.roundRect(ctx, -13, -7, 26, 14, 6); ctx.fill();
+        break;
+      }
+      case 'rib': {
+        ctx.fillStyle = '#6E2E1E'; ctx.strokeStyle = '#47190E'; ctx.lineWidth = 2.2;
+        Art.roundRect(ctx, -20, -10, 40, 20, 9); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#D9643C'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-12, -2); ctx.lineTo(12, -2); ctx.stroke();
+        ctx.fillStyle = '#F5EDE0';
+        ctx.fillRect(-16, 6, 6, 8); ctx.fillRect(10, 6, 6, 8);
+        break;
+      }
+      case 'octopus': {
+        ctx.fillStyle = '#F2B8A6'; ctx.strokeStyle = '#C97862'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, -3, 12, Math.PI, 0); ctx.lineTo(12, 8); ctx.lineTo(-12, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#D98670'; ctx.lineWidth = 3;
+        [-8, -2, 4, 9].forEach((tx) => {
+          ctx.beginPath(); ctx.moveTo(tx, 7); ctx.lineTo(tx + 2, 15); ctx.stroke();
+        });
+        break;
+      }
     }
     ctx.restore();
   };
@@ -1184,75 +1380,119 @@
     return img.complete && img.naturalWidth > 0 ? img : null;
   };
 
-  /** Photo-accurate Base Dish Renderer matching the menu illustration inside the chosen plate */
+  /** Photo-accurate Base Dish Renderer matching the menu illustration inside the chosen vessel */
   Art.drawDishBase = function (ctx, baseId, cx, cy, plateTool, time, opts = {}) {
-    const bowlBases = ['ramen', 'tteokbokki', 'donburi', 'creamudon', 'bingsu_berry', 'bingsu_mango', 'soup', 'salad', 'bibimbap', 'dumpling'];
-    const drinkBases = ['latte_coffee', 'latte_matcha', 'ade_peach'];
+    const bowlBases = ['ramen', 'tteokbokki', 'donburi', 'creamudon', 'bingsu_berry', 'bingsu_mango', 'soup', 'salad', 'bibimbap', 'dumpling', 'bowl', 'mapotofu'];
+    const drinkBases = ['latte_coffee', 'latte_matcha', 'ade_peach', 'parfait', 'tallglass'];
+    const breadBowlBases = ['breadbowl', 'clamchowder'];
+    const platterBases = ['platter', 'fishandchips', 'sushiplate', 'gimbap', 'steak', 'taco', 'sandwich', 'fries'];
+
     const isBowl = bowlBases.includes(baseId);
     const isGlass = drinkBases.includes(baseId);
+    const isBreadBowl = breadBowlBases.includes(baseId);
+    const isPlatter = platterBases.includes(baseId);
 
     const dishImg = opts.dishKey ? Art.getDishImage(opts.dishKey) : null;
     if (dishImg) {
-      // Draw the user's chosen ceramic plate/board/bowl underneath so customization always shines
-      if (!isGlass) {
-        Art.drawCeramicPlate(ctx, cx, cy + (isBowl ? 0 : 12), isBowl ? 210 : 222, isBowl ? 198 : 186, plateTool, isBowl);
-      } else {
-        // Cozy cork coaster under drinks
+      const iw = dishImg.naturalWidth || 1;
+      const ih = dishImg.naturalHeight || 1;
+
+      if (isGlass) {
+        // Tall cafe/parfait glass showcase: wooden coaster + tall soft rounded frame so full cup & toppings show!
         ctx.save();
         ctx.fillStyle = 'rgba(72, 42, 20, 0.16)';
-        ctx.beginPath(); ctx.ellipse(cx + 3, cy + 124, 134, 42, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx + 3, cy + 148, 138, 36, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#E5C399'; ctx.strokeStyle = '#C49A6C'; ctx.lineWidth = 3.5;
-        ctx.beginPath(); ctx.ellipse(cx, cy + 114, 128, 36, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(cx, cy + 138, 132, 32, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // Soft polaroid-like glass mat behind the cup photo
+        const fw = 286, fh = 320, fx = cx - fw / 2, fy = cy - fh / 2 - 12;
+        ctx.fillStyle = '#FFFDF8'; ctx.strokeStyle = 'rgba(218, 198, 174, 0.9)'; ctx.lineWidth = 4;
+        Art.roundRect(ctx, fx - 10, fy - 10, fw + 20, fh + 20, 38); ctx.fill(); ctx.stroke();
+
+        ctx.save();
+        Art.roundRect(ctx, fx, fy, fw, fh, 30); ctx.clip();
+        const scale = Math.min(fw / iw, fh / ih) * 1.02;
+        const dw = iw * scale, dh = ih * scale;
+        ctx.fillStyle = '#FFF9F2';
+        ctx.fillRect(fx, fy, fw, fh);
+        ctx.drawImage(dishImg, cx - dw / 2, cy - 12 - dh / 2, dw, dh);
         ctx.restore();
+
+        // Subtle glass rim reflection
+        ctx.strokeStyle = 'rgba(255,255,255,0.72)'; ctx.lineWidth = 3.5;
+        Art.roundRect(ctx, fx, fy, fw, fh, 30); ctx.stroke();
+        ctx.restore();
+        return;
       }
 
+      if (isBreadBowl || isPlatter) {
+        // Wide rounded platter/board framing so full bread bowl, basket, skewers, or fish & chips show cleanly!
+        ctx.save();
+        const rimCol = (plateTool && plateTool.rim) || '#C49A6C';
+        const fillCol = (plateTool && plateTool.fill) || '#FFFDF8';
+        const pw = 368, ph = 296, px = cx - pw / 2, py = cy - ph / 2 + 6;
+        ctx.fillStyle = 'rgba(72, 42, 20, 0.18)';
+        Art.roundRect(ctx, px + 5, py + 14, pw, ph, 44); ctx.fill();
+        ctx.fillStyle = fillCol; ctx.strokeStyle = rimCol; ctx.lineWidth = 9;
+        Art.roundRect(ctx, px, py, pw, ph, 44); ctx.fill(); ctx.stroke();
+
+        ctx.save();
+        Art.roundRect(ctx, px + 14, py + 14, pw - 28, ph - 28, 34); ctx.clip();
+        const boxW = pw - 28, boxH = ph - 28;
+        const scale = Math.min(boxW / iw, boxH / ih) * 1.04;
+        const dw = iw * scale, dh = ih * scale;
+        ctx.fillStyle = '#FFF9F2';
+        ctx.fillRect(px + 14, py + 14, boxW, boxH);
+        ctx.drawImage(dishImg, cx - dw / 2, cy + 6 - dh / 2, dw, dh);
+        ctx.restore();
+
+        ctx.strokeStyle = 'rgba(255,253,248,0.65)'; ctx.lineWidth = 3;
+        Art.roundRect(ctx, px + 14, py + 14, pw - 28, ph - 28, 34); ctx.stroke();
+        const coldPlatters = ['sushiplate', 'gimbap'];
+        if (!coldPlatters.includes(baseId) && !opts.noSteam) {
+          Art.drawSteam(ctx, cx, cy - 110, 165, time, 0.28);
+        }
+        ctx.restore();
+        return;
+      }
+
+      // Ceramic round plate or deep bowl framing with full-dish-preserving contain fit
+      Art.drawCeramicPlate(ctx, cx, cy + (isBowl ? 0 : 12), isBowl ? 210 : 220, isBowl ? 198 : 186, plateTool, isBowl);
       ctx.save();
-      const rx = isGlass ? 148 : (isBowl ? 180 : 190);
-      const ry = isGlass ? 156 : (isBowl ? 170 : 158);
-      const oy = isGlass ? -6 : (isBowl ? 0 : 12);
+      const rx = isBowl ? 176 : 186;
+      const ry = isBowl ? 166 : 156;
+      const oy = isBowl ? 0 : 12;
 
-      // Soft clipping frame nestled inside the rim of the ceramic plate/bowl
       ctx.beginPath();
-      if (isGlass) {
-        Art.roundRect(ctx, cx - rx, cy + oy - ry, rx * 2, ry * 2, 48);
-      } else {
-        ctx.ellipse(cx, cy + oy, rx, ry, 0, 0, Math.PI * 2);
-      }
+      ctx.ellipse(cx, cy + oy, rx, ry, 0, 0, Math.PI * 2);
       ctx.save();
       ctx.clip();
 
-      // Cover-fit image so dish photo fills plate smoothly without borders or distortion
-      const iw = dishImg.naturalWidth || 1;
-      const ih = dishImg.naturalHeight || 1;
+      // Use balanced cover/contain so the entire illustrated dish & bowl rim read faithfully
       const boxW = rx * 2;
       const boxH = ry * 2;
-      const zoom = opts.photoZoom || 1.06;
-      const scale = Math.max(boxW / iw, boxH / ih) * zoom;
+      const scale = Math.max(boxW / iw, boxH / ih) * 0.98;
       const dw = iw * scale;
       const dh = ih * scale;
+      ctx.fillStyle = '#FFF9F2';
+      ctx.fillRect(cx - rx - 4, cy + oy - ry - 4, boxW + 8, boxH + 8);
       ctx.drawImage(dishImg, cx - dw / 2, cy + oy - dh / 2, dw, dh);
 
-      // Subtle inner vignette so photo blends physically inside the ceramic rim
-      const vig = ctx.createRadialGradient(cx, cy + oy, Math.min(rx, ry) * 0.58, cx, cy + oy, Math.max(rx, ry) * 1.02);
+      const vig = ctx.createRadialGradient(cx, cy + oy, Math.min(rx, ry) * 0.62, cx, cy + oy, Math.max(rx, ry) * 1.02);
       vig.addColorStop(0, 'rgba(0,0,0,0)');
-      vig.addColorStop(0.84, 'rgba(72,44,24,0.06)');
-      vig.addColorStop(1, 'rgba(72,44,24,0.28)');
+      vig.addColorStop(0.86, 'rgba(72,44,24,0.05)');
+      vig.addColorStop(1, 'rgba(72,44,24,0.22)');
       ctx.fillStyle = vig;
       ctx.fillRect(cx - rx - 4, cy + oy - ry - 4, boxW + 8, boxH + 8);
       ctx.restore();
 
-      // Delicate ceramic rim specular highlight
-      ctx.strokeStyle = isGlass ? 'rgba(255,255,255,0.65)' : 'rgba(255,253,248,0.65)';
-      ctx.lineWidth = isGlass ? 5 : 4;
+      ctx.strokeStyle = 'rgba(255,253,248,0.65)';
+      ctx.lineWidth = 4;
       ctx.beginPath();
-      if (isGlass) {
-        Art.roundRect(ctx, cx - rx, cy + oy - ry, rx * 2, ry * 2, 48);
-      } else {
-        ctx.ellipse(cx, cy + oy, rx, ry, 0, 0, Math.PI * 2);
-      }
+      ctx.ellipse(cx, cy + oy, rx, ry, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Lava cake interactive ooze overlay when tapped open
       const lavaFlow = opts.lavaFlow || 0;
       if (baseId === 'lavacake' && lavaFlow > 0) {
         const oozeGrad = ctx.createRadialGradient(cx + 22, cy + 56, 8, cx + 24, cy + 60, 88 * lavaFlow);
@@ -1261,9 +1501,8 @@
         ctx.beginPath(); ctx.ellipse(cx + 18, cy + 58, 78 * lavaFlow, 42 * lavaFlow, 0.18, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Gentle steam for warm dishes (skip cold drinks, bingsu, salads, macarons, icecream)
       const coldKeys = ['bingsu_berry', 'bingsu_mango', 'latte_coffee', 'latte_matcha', 'ade_peach', 'salad', 'macaron', 'donut', 'shortcake', 'tiramisu', 'brownie', 'crepe', 'gimbap', 'sushiplate'];
-      if (!isGlass && !coldKeys.includes(baseId) && !opts.noSteam) {
+      if (!coldKeys.includes(baseId) && !opts.noSteam) {
         Art.drawSteam(ctx, cx, cy - 92, 155, time, 0.28);
       }
       ctx.restore();

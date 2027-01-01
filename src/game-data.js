@@ -1299,7 +1299,7 @@
   }
 
   /** Build any of the 400 sequential missions with zero clustering and fair 102-dish rotation */
-  // Diverse cooking tool assignments: soup simmering with ladle (국자) & grilling/frying with tongs (집게)
+  // Comprehensive dish-by-dish realism map: authentic ingredients (zero placeholders!), accurate vessels, and natural cooking flows (4-5 steps when realistic)
   const SIMMER_DISHES = {
     potatosoup:     { brothStart: '#FFF9E8', brothEnd: '#E8D2A0' },
     ramen:          { brothStart: '#FFF1D6', brothEnd: '#D48A42' },
@@ -1317,6 +1317,7 @@
     mapotofu:       { brothStart: '#FAD4C2', brothEnd: '#C4452B' },
     risotto:        { brothStart: '#FAF3E4', brothEnd: '#C9B18A' },
     bulgogi:        { brothStart: '#EAD8C0', brothEnd: '#8C5430' },
+    dumpling:       { brothStart: '#FFF8EB', brothEnd: '#E8D8BE' },
   };
   const GRILL_DISHES = {
     skewer:       { mode: 'grill' },
@@ -1329,6 +1330,7 @@
     hotdog:       { mode: 'grill' },
     roastturkey:  { mode: 'grill' },
     sundae:       { mode: 'grill' },
+    burger:       { mode: 'grill' },
     friedchicken: { mode: 'fry' },
     tonkatsu:     { mode: 'fry' },
     fishandchips: { mode: 'fry' },
@@ -1336,10 +1338,133 @@
     corndog:      { mode: 'fry' },
     churros:      { mode: 'fry' },
   };
-  const BOWL_FIX_KEYS = new Set([
-    'potatosoup', 'galbitang', 'samgyetang', 'doenjangjjigae', 'kimchijjigae',
-    'clamchowder', 'tomyum', 'pho', 'udon', 'jjamppong', 'naengmyeon', 'popcorn', 'melonbingsu',
-  ]);
+  // Accurate vessel shape per dish so tall glasses, bread bowls, deep bowls, and platters match the menu photo!
+  const VESSEL_FIX_MAP = {
+    // Tall glass / cup / parfait
+    parfait: 'tallglass', blueberrysmoothie: 'tallglass', peachade: 'tallglass',
+    dalgona: 'tallglass', espresso: 'tallglass', affogato: 'tallglass',
+    matchalatte: 'tallglass', icecreamcone: 'tallglass', crepe: 'tallglass',
+    // Bread bowl
+    clamchowder: 'breadbowl',
+    // Deep bowl / stone pot
+    mapotofu: 'bowl', potatosoup: 'bowl', galbitang: 'bowl', samgyetang: 'bowl',
+    doenjangjjigae: 'bowl', kimchijjigae: 'bowl', tomyum: 'bowl', pho: 'bowl',
+    udon: 'bowl', jjamppong: 'bowl', naengmyeon: 'bowl', soba: 'bowl',
+    popcorn: 'bowl', melonbingsu: 'bowl', jeyukbokkeum: 'bowl', bulgogi: 'bowl',
+    risotto: 'bowl', rolledice: 'bowl', ramen: 'bowl', tteokbokki: 'bowl',
+    // Wide platter / board / basket
+    fishandchips: 'platter', fries: 'platter', skewer: 'platter', gambas: 'platter',
+    bbqribs: 'platter', roastturkey: 'platter', lobster: 'platter', kingcrab: 'platter',
+    grilledfish: 'platter', friedchicken: 'platter', tonkatsu: 'platter', sundae: 'platter',
+    okonomiyaki: 'platter', haemulpajeon: 'platter', lasagna: 'platter', gratin: 'platter',
+    americanbf: 'platter', nachos: 'platter', quesadilla: 'platter', takoyaki: 'platter',
+    churros: 'platter', corndog: 'platter', hotdog: 'platter', banhmi: 'platter',
+    fruitsando: 'platter', bagel: 'platter', caprese: 'platter', padthai: 'platter',
+    japchae: 'platter', jjajangmyeon: 'platter', onigiri: 'platter',
+  };
+  // Real, recognizable dish-specific ingredients replacing every generic placeholder
+  const REAL_PAN_ITEMS = {
+    fishandchips:      [{ type: 'fish', label: '흰살 생선' }, { type: 'fries', label: '감자튀김' }, { type: 'lemon', label: '레몬 조각' }],
+    mapotofu:          [{ type: 'tofu', label: '연두부' }, { type: 'meat', label: '다진 고기' }, { type: 'chili', label: '고추기름' }],
+    clamchowder:       [{ type: 'clam', label: '바지락' }, { type: 'potato', label: '감자 큐브' }, { type: 'bread', label: '사워도우 빵' }],
+    parfait:           [{ type: 'strawberry', label: '생딸기' }, { type: 'cream', label: '생크림' }, { type: 'icecream', label: '아이스크림' }],
+    galbitang:         [{ type: 'rib', label: '왕갈비' }, { type: 'onion', label: '대파·무' }, { type: 'egg', label: '지단' }],
+    samgyetang:        [{ type: 'chicken', label: '영계 닭' }, { type: 'garlic', label: '통마늘' }, { type: 'rice', label: '찹쌀' }],
+    doenjangjjigae:    [{ type: 'tofu', label: '두부' }, { type: 'potato', label: '감자' }, { type: 'onion', label: '양파' }],
+    kimchijjigae:      [{ type: 'kimchi', label: '묵은지' }, { type: 'meat', label: '돼지고기' }, { type: 'tofu', label: '두부' }],
+    bulgogi:           [{ type: 'meat', label: '불고기' }, { type: 'onion', label: '양파' }, { type: 'mushroom', label: '버섯' }],
+    jeyukbokkeum:      [{ type: 'meat', label: '제육' }, { type: 'onion', label: '양파' }, { type: 'chili', label: '홍고추' }],
+    gambas:            [{ type: 'shrimp', label: '통새우' }, { type: 'garlic', label: '마늘' }, { type: 'chili', label: '페퍼론치노' }],
+    churros:           [{ type: 'cinnamon', label: '츄러스 반죽' }, { type: 'butter', label: '버터' }, { type: 'dalgona', label: '시나몬 슈가' }],
+    eggtart:           [{ type: 'egg', label: '달걀 노른자' }, { type: 'cream', label: '생크림' }, { type: 'butter', label: '버터' }],
+    scone:             [{ type: 'bread', label: '스콘 반죽' }, { type: 'strawberry', label: '크랜베리' }, { type: 'butter', label: '버터' }],
+    cinnamonroll:      [{ type: 'cinnamon', label: '시나몬' }, { type: 'bread', label: '롤 반죽' }, { type: 'butter', label: '버터' }],
+    croissant:         [{ type: 'bread', label: '페이스트리' }, { type: 'butter', label: '발효 버터' }, { type: 'cream', label: '밀크 글레이즈' }],
+    banhmi:            [{ type: 'bread', label: '바게트' }, { type: 'meat', label: '구운 고기' }, { type: 'carrot', label: '당근 피클' }],
+    nasigoreng:        [{ type: 'rice', label: '고슬밥' }, { type: 'shrimp', label: '새우' }, { type: 'egg', label: '계란 프라이' }],
+    padthai:           [{ type: 'noodle', label: '쌀국수 면' }, { type: 'shrimp', label: '새우' }, { type: 'egg', label: '스크램블 에그' }],
+    japchae:           [{ type: 'noodle', label: '당면' }, { type: 'meat', label: '소고기' }, { type: 'carrot', label: '당근 채' }],
+    jjajangmyeon:      [{ type: 'noodle', label: '중화면' }, { type: 'meat', label: '돼지고기' }, { type: 'onion', label: '양파' }],
+    vongole:           [{ type: 'noodle', label: '파스타 면' }, { type: 'clam', label: '바지락' }, { type: 'garlic', label: '마늘' }],
+    carbonara:         [{ type: 'noodle', label: '파스타 면' }, { type: 'bacon', label: '베이컨' }, { type: 'cheese', label: '파마산 치즈' }],
+    okonomiyaki:       [{ type: 'broccoli', label: '양배추' }, { type: 'bacon', label: '삼겹살' }, { type: 'octopus', label: '오징어' }],
+    haemulpajeon:      [{ type: 'scallion', label: '쪽파' }, { type: 'shrimp', label: '새우' }, { type: 'octopus', label: '오징어' }],
+    fries:             [{ type: 'potato', label: '생감자' }, { type: 'fries', label: '감자 스틱' }, { type: 'butter', label: '버터 솔트' }],
+    friedchicken:      [{ type: 'chicken', label: '닭다리' }, { type: 'garlic', label: '마늘' }, { type: 'chili', label: '스파이스' }],
+    tonkatsu:          [{ type: 'meat', label: '등심' }, { type: 'katsu', label: '돈까스' }, { type: 'broccoli', label: '양배추' }],
+    bbqribs:           [{ type: 'rib', label: '폭립' }, { type: 'garlic', label: '마늘' }, { type: 'butter', label: '글레이즈 버터' }],
+    corndog:           [{ type: 'sausage', label: '소시지' }, { type: 'cheese', label: '모짜렐라' }, { type: 'fries', label: '감자 큐브' }],
+    lobster:           [{ type: 'crab', label: '랍스터 테일' }, { type: 'butter', label: '갈릭 버터' }, { type: 'lemon', label: '레몬' }],
+    quesadilla:        [{ type: 'chicken', label: '치킨' }, { type: 'cheese', label: '체다 치즈' }, { type: 'tomato', label: '살사' }],
+    lasagna:           [{ type: 'meat', label: '미트 소스' }, { type: 'noodle', label: '라자냐 면' }, { type: 'cheese', label: '모짜렐라' }],
+    gyudon:            [{ type: 'meat', label: '소고기' }, { type: 'onion', label: '양파' }, { type: 'egg', label: '온천 계란' }],
+    tomyum:            [{ type: 'shrimp', label: '통새우' }, { type: 'mushroom', label: '버섯' }, { type: 'chili', label: '홍고추' }],
+    pho:               [{ type: 'noodle', label: '쌀국수' }, { type: 'meat', label: '소고기' }, { type: 'onion', label: '양파' }],
+    udon:              [{ type: 'noodle', label: '우동면' }, { type: 'shrimp', label: '새우튀김' }, { type: 'scallion', label: '대파' }],
+    jjamppong:         [{ type: 'noodle', label: '중화면' }, { type: 'octopus', label: '오징어' }, { type: 'clam', label: '홍합·조개' }],
+    risotto:           [{ type: 'rice', label: '리조또 쌀' }, { type: 'mushroom', label: '양송이' }, { type: 'cheese', label: '파마산' }],
+    sundae:            [{ type: 'tteok', label: '떡꼬치' }, { type: 'chili', label: '매콤 소스' }, { type: 'scallion', label: '대파' }],
+    takoyaki:          [{ type: 'octopus', label: '문어' }, { type: 'scallion', label: '쪽파' }, { type: 'butter', label: '버터' }],
+    hotteok:           [{ type: 'bread', label: '호떡 반죽' }, { type: 'cinnamon', label: '흑설탕 시나몬' }, { type: 'butter', label: '버터' }],
+    frenchtoast:       [{ type: 'bread', label: '식빵' }, { type: 'egg', label: '계란물' }, { type: 'strawberry', label: '베리' }],
+    bungeoppang:       [{ type: 'bread', label: '반죽' }, { type: 'dalgona', label: '달콤 팥소' }, { type: 'butter', label: '버터' }],
+    muffin:            [{ type: 'blueberry', label: '블루베리' }, { type: 'butter', label: '버터' }, { type: 'bread', label: '머핀 반죽' }],
+    cheesecake:        [{ type: 'cheese', label: '크림치즈' }, { type: 'egg', label: '계란' }, { type: 'cream', label: '생크림' }],
+    rollcake:          [{ type: 'strawberry', label: '생딸기' }, { type: 'cream', label: '생크림' }, { type: 'bread', label: '시트' }],
+    gratin:            [{ type: 'potato', label: '감자 슬라이스' }, { type: 'cheese', label: '모짜렐라' }, { type: 'cream', label: '베샤멜' }],
+    bagel:             [{ type: 'bread', label: '베이글' }, { type: 'salmon', label: '훈제 연어' }, { type: 'cheese', label: '크림치즈' }],
+    fruitsando:        [{ type: 'bread', label: '우유 식빵' }, { type: 'strawberry', label: '생딸기' }, { type: 'cream', label: '휘핑크림' }],
+    onigiri:           [{ type: 'rice', label: '따뜻한 밥' }, { type: 'nori', label: '구운 김' }, { type: 'salmon', label: '연어' }],
+    nachos:            [{ type: 'corn', label: '나초 칩' }, { type: 'cheese', label: '체다 치즈' }, { type: 'chili', label: '할라피뇨' }],
+    popcorn:           [{ type: 'corn', label: '옥수수' }, { type: 'butter', label: '버터' }, { type: 'dalgona', label: '카라멜' }],
+    melonbingsu:       [{ type: 'melon', label: '동글 멜론' }, { type: 'cream', label: '우유 눈꽃' }, { type: 'icecream', label: '아이스크림' }],
+    blueberrysmoothie: [{ type: 'blueberry', label: '블루베리' }, { type: 'cream', label: '요거트' }, { type: 'icecream', label: '우유 얼음' }],
+    icecreamcone:      [{ type: 'icecream', label: '아이스크림' }, { type: 'strawberry', label: '딸기 스쿱' }, { type: 'chocodrizzle', label: '초코' }],
+    dalgona:           [{ type: 'dalgona', label: '달고나 폼' }, { type: 'cream', label: '우유' }, { type: 'butter', label: '카라멜' }],
+    affogato:          [{ type: 'icecream', label: '바닐라 젤라또' }, { type: 'dalgona', label: '에스프레소' }, { type: 'chocodrizzle', label: '초코' }],
+    caprese:           [{ type: 'tomato', label: '완숙 토마토' }, { type: 'cheese', label: '모짜렐라' }, { type: 'mint', label: '생바질' }],
+    brownie:           [{ type: 'chocodrizzle', label: '다크 초코' }, { type: 'butter', label: '버터' }, { type: 'egg', label: '계란' }],
+    benedict:          [{ type: 'egg', label: '수란' }, { type: 'bread', label: '잉글리시 머핀' }, { type: 'bacon', label: '베이컨' }],
+    naengmyeon:        [{ type: 'noodle', label: '메밀면' }, { type: 'egg', label: '삶은 계란' }, { type: 'onion', label: '오이·무' }],
+    soba:              [{ type: 'noodle', label: '메밀면' }, { type: 'scallion', label: '쪽파' }, { type: 'nori', label: '김가루' }],
+    dumpling:          [{ type: 'dumpling', label: '만두' }, { type: 'meat', label: '돼지고기 소' }, { type: 'scallion', label: '대파' }],
+    curry:             [{ type: 'potato', label: '감자' }, { type: 'carrot', label: '당근' }, { type: 'meat', label: '소고기' }],
+    tteokbokki:        [{ type: 'tteok', label: '말랑 떡' }, { type: 'sausage', label: '소시지' }, { type: 'egg', label: '삶은 계란' }],
+  };
+  // Authentic multi-step flows (4-5 steps when a child expects the real cooking sequence!)
+  const REAL_FLOWS = {
+    fishandchips:      ['chop', 'dough', 'grill', 'season', 'plate'],
+    mapotofu:          ['wash', 'chop', 'induction', 'simmer', 'plate'],
+    clamchowder:       ['wash', 'chop', 'simmer', 'bake', 'plate'],
+    parfait:           ['wash', 'chop', 'mix', 'craft', 'plate'],
+    fries:             ['wash', 'chop', 'grill', 'season', 'plate'],
+    galbitang:         ['wash', 'chop', 'simmer', 'season', 'plate'],
+    samgyetang:        ['wash', 'chop', 'simmer', 'season', 'plate'],
+    kimchijjigae:      ['wash', 'chop', 'induction', 'simmer', 'plate'],
+    doenjangjjigae:    ['wash', 'chop', 'induction', 'simmer', 'plate'],
+    jjamppong:         ['wash', 'chop', 'induction', 'simmer', 'plate'],
+    jjajangmyeon:      ['wash', 'chop', 'induction', 'mix', 'plate'],
+    okonomiyaki:       ['wash', 'chop', 'mix', 'flip', 'plate'],
+    haemulpajeon:      ['wash', 'chop', 'mix', 'flip', 'plate'],
+    burger:            ['wash', 'chop', 'grill', 'season', 'plate'],
+    lasagna:           ['chop', 'induction', 'dough', 'bake', 'plate'],
+    tonkatsu:          ['chop', 'dough', 'grill', 'season', 'plate'],
+    friedchicken:      ['wash', 'season', 'dough', 'grill', 'plate'],
+    gambas:            ['wash', 'chop', 'induction', 'season', 'plate'],
+    bibimbap:          ['wash', 'chop', 'induction', 'season', 'plate'],
+    ramen:             ['chop', 'simmer', 'induction', 'plate'],
+    tteokbokki:        ['wash', 'chop', 'simmer', 'plate'],
+    dumpling:          ['wash', 'chop', 'dough', 'simmer', 'plate'],
+    padthai:           ['wash', 'chop', 'induction', 'season', 'plate'],
+    japchae:           ['wash', 'chop', 'induction', 'season', 'plate'],
+    vongole:           ['wash', 'chop', 'induction', 'season', 'plate'],
+    carbonara:         ['chop', 'induction', 'mix', 'season', 'plate'],
+    basilpasta:        ['wash', 'chop', 'induction', 'season', 'plate'],
+    churros:           ['dough', 'grill', 'season', 'plate'],
+    cinnamonroll:      ['mix', 'dough', 'bake', 'season', 'plate'],
+    croissant:         ['mix', 'dough', 'bake', 'season', 'plate'],
+    scone:             ['mix', 'dough', 'bake', 'season', 'plate'],
+  };
 
   function getMission(levelNum) {
     const idx = levelNum - 1;
@@ -1360,25 +1485,28 @@
       displayName = (prefix + baseName).trim();
     }
 
-    // Upgrade flow with simmer (국 끓이기·국자) & grill/fry (집게) for authentic tool diversity
-    let flow = arch.flow.slice();
-    let simmer = arch.simmer || null;
-    let grillMode = arch.grillMode || null;
-    if (SIMMER_DISHES[key]) {
-      simmer = { ...SIMMER_DISHES[key] };
-      if (flow.includes('induction')) flow = flow.map((t) => (t === 'induction' ? 'simmer' : t));
-      else if (flow.includes('mix')) flow = flow.map((t) => (t === 'mix' ? 'simmer' : t));
-      else if (!flow.includes('simmer')) flow.splice(Math.max(1, flow.length - 1), 0, 'simmer');
-    } else if (GRILL_DISHES[key]) {
-      grillMode = GRILL_DISHES[key].mode;
-      if (flow.includes('induction')) flow = flow.map((t) => (t === 'induction' ? 'grill' : t));
-      else if (flow.includes('flip')) flow = flow.map((t) => (t === 'flip' ? 'grill' : t));
-      else if (!flow.includes('grill')) flow.splice(Math.max(1, flow.length - 1), 0, 'grill');
+    // Use curated realistic cooking sequence (or upgrade existing flow with simmer/grill)
+    let flow = REAL_FLOWS[key] ? REAL_FLOWS[key].slice() : arch.flow.slice();
+    let simmer = arch.simmer || (SIMMER_DISHES[key] ? { ...SIMMER_DISHES[key] } : null);
+    let grillMode = arch.grillMode || (GRILL_DISHES[key] ? GRILL_DISHES[key].mode : null);
+
+    if (!REAL_FLOWS[key]) {
+      if (SIMMER_DISHES[key]) {
+        if (flow.includes('induction')) flow = flow.map((t) => (t === 'induction' ? 'simmer' : t));
+        else if (flow.includes('mix')) flow = flow.map((t) => (t === 'mix' ? 'simmer' : t));
+        else if (!flow.includes('simmer')) flow.splice(Math.max(1, flow.length - 1), 0, 'simmer');
+      } else if (GRILL_DISHES[key]) {
+        if (flow.includes('induction')) flow = flow.map((t) => (t === 'induction' ? 'grill' : t));
+        else if (flow.includes('flip')) flow = flow.map((t) => (t === 'flip' ? 'grill' : t));
+        else if (!flow.includes('grill')) flow.splice(Math.max(1, flow.length - 1), 0, 'grill');
+      }
     }
 
-    const plate = BOWL_FIX_KEYS.has(key)
-      ? { ...arch.plate, base: 'soup' }
+    const plate = VESSEL_FIX_MAP[key]
+      ? { ...arch.plate, base: VESSEL_FIX_MAP[key] }
       : arch.plate;
+
+    const panItems = REAL_PAN_ITEMS[key] || arch.panItems;
 
     const steps = flow.map((type) => ({
       id: type,
@@ -1392,6 +1520,7 @@
       ...arch,
       flow,
       plate,
+      panItems,
       ...(simmer ? { simmer } : {}),
       ...(grillMode ? { grillMode } : {}),
       level: levelNum,
